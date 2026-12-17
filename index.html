@@ -1,0 +1,1872 @@
+html
+<!DOCTYPE html>
+<html lang="uz" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cloud-Shops — AWS Bulutli Arxitektura Hujjati</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            aws: {
+              navy: '#0F172A',
+              slate: '#1E293B',
+              orange: '#FF9900',
+              amber: '#F59E0B',
+              sky: '#0EA5E9',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .hero-grid {
+      background-image: radial-gradient(rgba(14, 165, 233, 0.14) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }    .arch-node {
+      transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+    }
+    .arch-node:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px -6px rgba(15, 23, 42, 0.14);
+
+    }
+    .arch-node.active {
+      border-color: #FF9900 !important;
+      box-shadow: 0 0 0 4px rgba(255, 153, 0, 0.25), 0 12px 24px -6px rgba(255, 153, 0, 0.22);
+      transform: translateY(-2px);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.28s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-aws-orange/25 selection:text-aws-navy">
+
+  <!-- Sticky Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-aws-navy/95 backdrop-blur-md border-b border-slate-700/70 text-white shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-2">
+        <!-- Brand Logo -->
+        <a href="#top" class="flex items-center gap-2.5 group shrink-0">
+          <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-aws-orange to-amber-500 flex items-center justify-center shadow-md shadow-aws-orange/20 group-hover:scale-105 transition-transform">
+            <svg class="w-5 h-5 text-aws-navy" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15a4.5 4.5 0 004.5 4.5H18a3.75 3.75 0 001.332-7.257 3 3 0 00-3.758-3.848 5.25 5.25 0 00-10.233 2.33A4.502 4.502 0 002.25 15z" />
+            </svg>
+          </div>
+          <div>
+            <span class="font-bold text-base sm:text-lg tracking-tight">Cloud-<span class="text-aws-orange">Shops</span></span>
+            <span id="headerBrandSub" class="hidden xl:inline-block text-xs text-slate-400 ml-2 border-l border-slate-600 pl-2">AWS Arxitektura</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden lg:flex items-center gap-1 text-xs xl:text-sm font-medium">
+          <a href="#tavsif" data-i18n="navDesc" class="px-2 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition">Tavsif</a>
+          <a href="#arxitektura" data-i18n="navArch" class="px-2 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition">Arxitektura</a>
+          <a href="#aksiya" data-i18n="navFlash" class="px-2 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition">Aksiya &amp; Katalog</a>
+          <a href="#xizmatlar" data-i18n="navServices" class="px-2 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition">Xizmatlar</a>
+<a href="#xavfsizlik" data-i18n="navSecurity" class="px-2 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition">Xavfsizlik</a>
+          <a href="#xarajatlar" data-i18n="navCost" class="px-2 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition">Xarajatlar</a>
+          <a href="#kelajak" data-i18n="navFuture" class="px-2 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition">Kelajak</a>
+        </nav>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- 3-Language Switcher (UZ / RU / EN) -->
+          <div id="langSwitcher" class="inline-flex items-center rounded-xl bg-slate-800 border border-slate-700 p-0.5 text-xs font-bold" role="group" aria-label="Language switcher">
+            <button type="button" data-lang="uz" class="lang-btn px-2.5 py-1.5 rounded-lg bg-aws-orange text-aws-navy transition">UZ</button>
+            <button type="button" data-lang="ru" class="lang-btn px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white transition">RU</button>
+            <button type="button" data-lang="en" class="lang-btn px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white transition">EN</button>
+          </div>
+
+          <!-- Account / Login Button -->
+          <button id="accountBtn" type="button" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm font-semibold text-white transition">
+            <span id="accountStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+            <span id="accountBtnLabel">Kirish</span>
+          </button>
+
+          <!-- Mobile Menu Button -->
+          <button id="mobileMenuBtn" type="button" class="lg:hidden p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 focus:outline-none" aria-label="Menyu">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Dropdown -->
+    <div id="mobileMenu" class="hidden lg:hidden bg-aws-slate border-t border-slate-700 px-4 pt-2 pb-4 space-y-1">
+      <a href="#tavsif" data-i18n="navDesc" class="block px-3 py-2 rounded-lg text-slate-200 hover:bg-slate-700">Tavsif</a>
+      <a href="#arxitektura" data-i18n="navArch" class="block px-3 py-2 rounded-lg text-slate-200 hover:bg-slate-700">Arxitektura</a>
+      <a href="#aksiya" data-i18n="navFlash" class="block px-3 py-2 rounded-lg text-slate-200 hover:bg-slate-700">Aksiya &amp; Katalog</a>
+      <a href="#xizmatlar" data-i18n="navServices" class="block px-3 py-2 rounded-lg text-slate-200 hover:bg-slate-700">Xizmatlar</a>
+      <a href="#xavfsizlik" data-i18n="navSecurity" class="block px-3 py-2 rounded-lg text-slate-200 hover:bg-slate-700">Xavfsizlik</a>
+      <a href="#xarajatlar" data-i18n="navCost" class="block px-3 py-2 rounded-lg text-slate-200 hover:bg-slate-700">Xarajatlar</a>
+      <a href="#kelajak" data-i18n="navFuture" class="block px-3 py-2 rounded-lg text-slate-200 hover:bg-slate-700">Kelajak</a>
+    </div>
+  </header>
+
+  <!-- Account / Auth Modal -->
+  <div id="accountModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white text-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-fade-in">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 id="modalTitle" class="text-lg font-bold text-aws-navy">Hisob / Kirish</h3>
+        <button id="closeModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100" aria-label="Close">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Signed-out View -->
+      <div id="authSignedOutView" class="pt-4 space-y-4">
+        <p id="authGuestInfo" class="text-sm text-slate-600">
+          Hisobingiz bilan kiring yoki mehmon/demo rejimida davom eting. Kirgan foydalanuvchilar o‘z eslatmalarini saqlashi mumkin.
+        </p>
+
+        <form id="emailAuthForm" class="space-y-3">
+          <div>
+            <label for="authEmail" class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+            <input id="authEmail" type="email" required placeholder="user@example.com" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-aws-orange" />
+          </div>
+          <div>
+            <label for="authPassword" id="authPassLabel" class="block text-xs font-semibold text-slate-700 mb-1">Parol</label>
+            <input id="authPassword" type="password" required minlength="6" placeholder="••••••" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-aws-orange" />
+          </div>
+          <div class="flex gap-2 pt-1">
+            <button id="loginSubmitBtn" type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-aws-orange hover:bg-amber-500 text-aws-navy font-bold text-sm transition">Kirish</button>
+            <button id="registerBtn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-aws-navy font-semibold text-sm transition">Ro‘yxatdan o‘tish</button>
+          </div>
+        </form>
+
+        <div class="pt-2 border-t border-slate-100">
+          <button id="guestDemoBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-aws-navy hover:bg-slate-800 text-white font-semibold text-sm transition">
+            Mehmon / Demo rejimida kirish
+          </button>
+        </div>
+      </div>
+
+      <!-- Signed-in View -->
+      <div id="authSignedInView" class="hidden pt-4 space-y-4">
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+          <div id="activeAccountBadge" class="text-xs font-semibold text-emerald-700">● Faol hisob</div>
+          <div id="signedInUserEmail" class="text-sm font-bold text-aws-navy break-all"></div>
+          <div id="signedInUserUid" class="text-[11px] text-slate-500 break-all"></div>
+        </div>
+
+        <!-- User Notes -->
+        <div class="space-y-2">
+          <label for="userNoteInput" id="userNoteLabel" class="block text-xs font-bold text-aws-navy">Shaxsiy eslatmalar</label>
+          <div class="flex gap-2">
+            <input id="userNoteInput" type="text" placeholder="Eslatma yozing..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-aws-orange" />
+            <button id="saveNoteBtn" type="button" class="px-4 py-2 rounded-xl bg-aws-orange hover:bg-amber-500 text-aws-navy font-bold text-xs sm:text-sm transition">Saqlash</button>
+          </div>
+          <ul id="userNotesList" class="max-h-40 overflow-y-auto space-y-1.5 text-sm"></ul>
+        </div>
+
+        <button id="signOutBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-sm border border-rose-200 transition">
+          Hisobdan chiqish
+        </button>
+      </div>
+
+      <p id="authFeedbackMsg" class="mt-3 text-xs font-medium text-slate-600 min-h-[1rem]"></p>
+    </div>
+  </div>
+
+  <!-- Hero Section -->
+  <section id="top" class="relative bg-gradient-to-b from-aws-navy via-slate-900 to-aws-slate text-white hero-grid overflow-hidden">
+    <div class="absolute top-0 left-1/4 w-96 h-96 bg-aws-orange/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-aws-sky/10 rounded-full blur-3xl pointer-events-none"></div>
+<div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24 text-center">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-800/90 border border-aws-orange/40 text-aws-orange text-xs sm:text-sm font-semibold mb-6 shadow-sm">
+        <span class="w-2 h-2 rounded-full bg-aws-orange animate-pulse"></span>
+        <span data-i18n="heroBadge">AWS Cloud Loyiha &amp; Taqdimot</span>
+      </div>
+
+      <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight mb-5">
+        Cloud-<span class="text-transparent bg-clip-text bg-gradient-to-r from-aws-orange to-amber-300">Shops</span>
+      </h1>
+
+      <p data-i18n="heroSubtitle" class="max-w-3xl mx-auto text-base sm:text-lg lg:text-xl text-slate-300 leading-relaxed mb-8">
+        Elektron tijorat (E-commerce) veb-platformasi uchun yuqori yuklamalarga chidamli, xavfsiz, tezkor va avtomatik kengayadigan AWS bulutli arxitekturasi.
+      </p>
+
+      <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mb-10">
+        <a href="#arxitektura" class="px-6 py-3 rounded-xl bg-aws-orange hover:bg-amber-500 text-aws-navy font-bold shadow-lg shadow-aws-orange/25 transition hover:-translate-y-0.5 flex items-center gap-2 text-sm sm:text-base">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+          </svg>
+          <span data-i18n="ctaArch">Arxitekturani ko‘rish</span>
+        </a>
+        <a href="#aksiya" data-i18n="ctaFlash" class="px-6 py-3 rounded-xl bg-aws-sky/20 hover:bg-aws-sky/30 border border-aws-sky/40 text-sky-200 font-semibold transition hover:-translate-y-0.5 text-sm sm:text-base">
+          Aksiya &amp; Katalog sinovi
+        </a>
+        <a href="#xizmatlar" data-i18n="ctaServices" class="px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-semibold transition hover:-translate-y-0.5 text-sm sm:text-base">
+          AWS xizmatlar jadvali
+        </a>
+      </div>
+
+      <!-- Key Stat Badges -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 max-w-4xl mx-auto">
+        <div class="bg-slate-800/70 border border-slate-700/80 rounded-xl p-4 backdrop-blur-sm">
+          <div class="text-aws-orange font-bold text-lg sm:text-xl">70–80%</div>
+          <div data-i18n="statSaving" class="text-xs sm:text-sm text-slate-300 mt-1">xarajat tejash</div>
+        </div>
+        <div class="bg-slate-800/70 border border-slate-700/80 rounded-xl p-4 backdrop-blur-sm">
+          <div class="text-aws-sky font-bold text-lg sm:text-xl">Multi-AZ</div>
+          <div data-i18n="statMultiAz" class="text-xs sm:text-sm text-slate-300 mt-1">yuqori ishonchlilik</div>
+        </div>
+        <div class="bg-slate-800/70 border border-slate-700/80 rounded-xl p-4 backdrop-blur-sm">
+          <div class="text-emerald-400 font-bold text-lg sm:text-xl">Auto Scaling</div>
+          <div data-i18n="statScaling" class="text-xs sm:text-sm text-slate-300 mt-1">avtomatik kengayish</div>
+        </div>
+        <div class="bg-slate-800/70 border border-slate-700/80 rounded-xl p-4 backdrop-blur-sm">
+          <div class="text-amber-300 font-bold text-lg sm:text-xl" data-i18n="statRealtime">Real-vaqt</div>
+          <div data-i18n="statMonitoring" class="text-xs sm:text-sm text-slate-300 mt-1">CloudWatch monitoring</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-20"><!-- 1. Section: Loyiha tavsifi -->
+    <section id="tavsif" class="scroll-mt-24">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-2">
+        <div>
+          <span data-i18n="sec1Label" class="text-aws-sky font-semibold text-sm uppercase tracking-wider">1-bo‘lim</span>
+          <h2 data-i18n="sec1Title" class="text-2xl sm:text-3xl font-bold text-aws-navy mt-1">Loyiha tavsifi</h2>
+        </div>
+        <p data-i18n="sec1Sub" class="text-slate-500 text-sm">Cloud-Shops platformasining asosiy talablari va maqsadi</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition">
+          <div class="w-11 h-11 rounded-xl bg-aws-orange/10 text-aws-orange flex items-center justify-center mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 21v-7.5a.75.75 0 01.75-.75h3a.75.75 0 01.75.75V21m-4.5 0H2.36m11.14 0H18m0 0h3.64m-1.39 0V9.349m-16.5 11.65V9.35m0 0a3.001 3.001 0 003.75-.615A2.993 2.993 0 009.75 9.75c.896 0 1.7-.393 2.25-1.016a2.993 2.993 0 002.25 1.016c.896 0 1.7-.393 2.25-1.016a3.001 3.001 0 003.75.614m-16.5 0a3.004 3.004 0 01-.621-4.72L4.318 3.44A1.5 1.5 0 015.378 3h13.243a1.5 1.5 0 011.06.44l1.19 1.189a3 3 0 01-.621 4.72m-13.5 8.65h3.75a.75.75 0 00.75-.75V13.5a.75.75 0 00-.75-.75H6.75a.75.75 0 00-.75.75v3.75c0 .415.336.75.75.75z" />
+            </svg>
+          </div>
+          <h3 data-i18n="card1Title" class="font-bold text-lg text-aws-navy mb-2">Loyiha nomi va turi</h3>
+          <p data-i18n="card1Name" class="text-slate-600 text-sm mb-3"><strong>Loyiha nomi:</strong> Cloud-Shops</p>
+          <p data-i18n="card1Type" class="text-slate-600 text-sm"><strong>Loyiha turi:</strong> Elektron tijorat (E-commerce) veb-platformasi</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition">
+          <div class="w-11 h-11 rounded-xl bg-aws-sky/10 text-aws-sky flex items-center justify-center mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" />
+            </svg>
+          </div>
+          <h3 data-i18n="card2Title" class="font-bold text-lg text-aws-navy mb-2">Yuklama xususiyati</h3>
+          <p data-i18n="card2Desc" class="text-slate-600 text-sm leading-relaxed">
+            Oddiy kunlarda o‘rtacha trafik; aksiya va chegirma kunlarida esa tashrif buyuruvchilar sonining keskin o‘sishi (Dynamic workload).
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition md:col-span-2 lg:col-span-1">
+          <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <h3 data-i18n="card3Title" class="font-bold text-lg text-aws-navy mb-2">Loyiha maqsadi</h3>
+          <p data-i18n="card3Desc" class="text-slate-600 text-sm leading-relaxed">
+            Katta yuklamalarga chidamli, xavfsiz, tezkor va avtomatik kengayadigan (scalable) AWS arxitekturasini yaratish.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm md:col-span-2 lg:col-span-3"><h3 class="font-bold text-lg text-aws-navy mb-4 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-aws-orange"></span>
+            <span data-i18n="funcTitle">Asosiy funksiyalar</span>
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+              <div data-i18n="func1Title" class="font-semibold text-aws-navy text-sm mb-1">1. Katalog va qidiruv</div>
+              <p data-i18n="func1Desc" class="text-slate-600 text-sm">Mahsulotlar katalogini ko‘rish, qidirish va filtrlash.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+              <div data-i18n="func2Title" class="font-semibold text-aws-navy text-sm mb-1">2. Tezkor media</div>
+              <p data-i18n="func2Desc" class="text-slate-600 text-sm">Rasmlar va media fayllarni tez yuklash.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+              <div data-i18n="func3Title" class="font-semibold text-aws-navy text-sm mb-1">3. Hisob va buyurtmalar</div>
+              <p data-i18n="func3Desc" class="text-slate-600 text-sm">Foydalanuvchi hisoblari (ro‘yxatdan o‘tish, savat) va buyurtmalarni boshqarish.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Section: Interaktiv AWS Arxitektura diagrammasi -->
+    <section id="arxitektura" class="scroll-mt-24">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-2">
+        <div>
+          <span data-i18n="sec2Label" class="text-aws-sky font-semibold text-sm uppercase tracking-wider">2-bo‘lim</span>
+          <h2 data-i18n="sec2Title" class="text-2xl sm:text-3xl font-bold text-aws-navy mt-1">Interaktiv AWS Arxitektura diagrammasi</h2>
+        </div>
+        <span data-i18n="clickHint" class="inline-flex items-center gap-1.5 text-xs font-medium text-aws-navy bg-amber-100 border border-amber-200 px-3 py-1.5 rounded-full">
+          Batafsil ko‘rish uchun bloklarni bosing
+        </span>
+      </div>
+
+      <!-- Visual Architecture Canvas -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-8">
+        <div class="flex flex-col items-center space-y-4">
+
+          <!-- Users Node -->
+          <div class="flex flex-col items-center">
+            <div data-i18n="usersNode" class="px-6 py-3 rounded-2xl bg-aws-navy text-white font-semibold text-sm flex items-center gap-2.5 shadow-md">
+              Foydalanuvchilar
+            </div>
+            <div class="h-6 w-0.5 bg-slate-300 relative my-1">
+              <div class="absolute -bottom-1 -left-1.5 border-l-4 border-r-4 border-t-8 border-l-transparent border-r-transparent border-t-slate-400"></div>
+            </div>
+          </div>
+
+          <!-- 1. Route 53 -->
+          <button type="button" data-step="1" class="arch-node active w-full max-w-sm rounded-2xl border-2 border-indigo-200 bg-indigo-50/70 p-4 text-center">
+            <div data-i18n="step1Badge" class="inline-block text-xs font-bold text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-full mb-1">1-qadam</div>
+            <div class="font-bold text-aws-navy">Amazon Route 53 (DNS)</div>
+            <div data-i18n="node1Sub" class="text-xs text-slate-600 mt-1">Domen va trafikni ikkiga yo‘naltirish</div>
+          </button>
+
+          <!-- Split Arrows -->
+          <div class="w-full max-w-3xl grid grid-cols-2 gap-4 items-center px-4">
+            <div class="flex flex-col items-center">
+              <span data-i18n="flowMedia" class="text-[11px] font-semibold text-sky-700 bg-sky-50 border border-sky-200 px-2.5 py-0.5 rounded-full mb-1">Media / Rasmlar</span>
+              <div class="h-5 w-0.5 bg-sky-400 relative"><div class="absolute -bottom-1 -left-1.5 border-l-4 border-r-4 border-t-8 border-l-transparent border-r-transparent border-t-sky-500"></div>
+              </div>
+            </div>
+            <div class="flex flex-col items-center">
+              <span data-i18n="flowApi" class="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full mb-1">API / Buyurtmalar</span>
+              <div class="h-5 w-0.5 bg-aws-orange relative">
+                <div class="absolute -bottom-1 -left-1.5 border-l-4 border-r-4 border-t-8 border-l-transparent border-r-transparent border-t-aws-orange"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Two Main Branches -->
+          <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- Branch A: Media / CDN / S3 -->
+            <div class="lg:col-span-4 rounded-2xl border-2 border-dashed border-sky-200 bg-sky-50/40 p-4 flex flex-col items-center space-y-3">
+              <div data-i18n="mediaLayerLabel" class="text-xs font-bold text-sky-700 uppercase tracking-wide self-start">Media va CDN qatlami</div>
+
+              <button type="button" data-step="2" class="arch-node w-full rounded-xl border-2 border-sky-200 bg-white p-4 text-center">
+                <div data-i18n="step2aBadge" class="inline-block text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded-full mb-1">2a-qadam</div>
+                <div class="font-bold text-aws-navy text-sm">CloudFront + WAF</div>
+                <div data-i18n="node2aSub" class="text-xs text-slate-500 mt-1">CDN tezlashtirish va chekka himoya</div>
+              </button>
+
+              <div class="h-5 w-0.5 bg-sky-400 relative">
+                <div class="absolute -bottom-1 -left-1.5 border-l-4 border-r-4 border-t-8 border-l-transparent border-r-transparent border-t-sky-500"></div>
+              </div>
+
+              <button type="button" data-step="2" class="arch-node w-full rounded-xl border-2 border-emerald-200 bg-white p-4 text-center">
+                <div data-i18n="step2aBadge" class="inline-block text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full mb-1">2a-qadam</div>
+                <div class="font-bold text-aws-navy text-sm">Amazon S3</div>
+                <div data-i18n="nodeS3Sub" class="text-xs text-slate-500 mt-1">Rasmlar ombori (WebP formati)</div>
+              </button>
+            </div>
+
+            <!-- Branch B: WAF -> VPC Public -> VPC Private -->
+            <div class="lg:col-span-8 flex flex-col items-center space-y-3">
+              <button type="button" data-step="2" class="arch-node w-full max-w-md rounded-xl border-2 border-rose-200 bg-rose-50/60 p-3.5 text-center">
+                <div data-i18n="step2bBadge" class="inline-block text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-full mb-1">2b-qadam</div>
+                <div class="font-bold text-aws-navy text-sm">AWS WAF</div>
+                <div data-i18n="nodeWafSub" class="text-xs text-slate-600 mt-0.5">DDoS, botlar va SQL-inʼeksiyadan himoya</div>
+              </button>
+
+              <div class="h-4 w-0.5 bg-aws-orange relative">
+                <div class="absolute -bottom-1 -left-1.5 border-l-4 border-r-4 border-t-8 border-l-transparent border-r-transparent border-t-aws-orange"></div>
+              </div>
+
+              <div class="w-full rounded-2xl border-2 border-slate-300 bg-slate-50/80 p-4 space-y-4">
+                <div class="flex items-center justify-between">
+                  <span data-i18n="vpcLabel" class="text-xs font-bold text-slate-600 uppercase tracking-wider">Amazon VPC (Tarmoq izolyatsiyasi)</span>
+                </div>
+
+                <!-- Public Subnet -->
+                <div class="rounded-xl border border-emerald-300 bg-emerald-50/60 p-3.5"><div data-i18n="publicSubnetLabel" class="text-[11px] font-bold text-emerald-800 mb-2 uppercase">Public Subnet</div>
+                  <button type="button" data-step="3" class="arch-node w-full rounded-xl border-2 border-emerald-200 bg-white p-3.5 text-center">
+                    <div data-i18n="step3Badge" class="inline-block text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full mb-1">3-qadam</div>
+                    <div class="font-bold text-aws-navy text-sm">Application Load Balancer (ALB)</div>
+                    <div data-i18n="nodeAlbSub" class="text-xs text-slate-500 mt-0.5">Trafikni sog‘lom serverlarga teng taqsimlash</div>
+                  </button>
+                </div>
+
+                <div class="flex justify-center">
+                  <div class="h-4 w-0.5 bg-slate-400 relative">
+                    <div class="absolute -bottom-1 -left-1.5 border-l-4 border-r-4 border-t-8 border-l-transparent border-r-transparent border-t-slate-500"></div>
+                  </div>
+                </div>
+
+                <!-- Private Subnet -->
+                <div class="rounded-xl border border-aws-orange/50 bg-orange-50/40 p-3.5 space-y-4">
+                  <div data-i18n="privateSubnetLabel" class="text-[11px] font-bold text-amber-800 uppercase">Private Subnet (Internetdan yopiq)</div>
+
+                  <button type="button" data-step="4" class="arch-node w-full rounded-xl border-2 border-amber-300 bg-white p-4 text-center">
+                    <div data-i18n="step4Badge" class="inline-block text-xs font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full mb-1">4-qadam</div>
+                    <div class="font-bold text-aws-navy text-sm sm:text-base">EC2 Auto Scaling Group</div>
+                    <div data-i18n="nodeEc2Sub" class="text-xs text-slate-500 mt-1">Backend: Node.js / Go + Next.js (Reserved + Spot)</div>
+                  </button>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <button type="button" data-step="5ab" class="arch-node rounded-xl border-2 border-red-200 bg-white p-3.5 text-center">
+                      <div class="inline-block text-[11px] font-bold text-red-700 bg-red-100 px-2 py-0.5 rounded-full mb-1">5a</div>
+                      <div class="font-bold text-aws-navy text-sm">ElastiCache</div>
+                      <div data-i18n="nodeRedisSub" class="text-xs text-slate-500 mt-0.5">Redis kesh (katalog &amp; savat)</div>
+                    </button>
+
+                    <button type="button" data-step="5ab" class="arch-node rounded-xl border-2 border-blue-200 bg-white p-3.5 text-center">
+                      <div class="inline-block text-[11px] font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded-full mb-1">5b</div>
+                      <div class="font-bold text-aws-navy text-sm">RDS PostgreSQL</div>
+                      <div data-i18n="nodeRdsSub" class="text-xs text-slate-500 mt-0.5">Primary + Read Replica (Multi-AZ)</div>
+                    </button>
+
+                    <button type="button" data-step="5c" class="arch-node rounded-xl border-2 border-purple-200 bg-white p-3.5 text-center">
+                      <div class="inline-block text-[11px] font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full mb-1">5c</div>
+                      <div class="font-bold text-aws-navy text-sm">SQS → Lambda</div>
+                      <div data-i18n="nodeSqsSub" class="text-xs text-slate-500 mt-0.5">SMS / Chek (asinxron)</div>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Bar -->
+          <div class="w-full pt-3 mt-2 border-t border-slate-200">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3"><div class="flex items-center gap-3 p-3 rounded-xl bg-slate-100 border border-slate-200">
+                <div class="w-8 h-8 rounded-lg bg-pink-100 text-pink-600 flex items-center justify-center shrink-0 font-bold text-xs">CW</div>
+                <div>
+                  <div class="text-xs font-bold text-aws-navy">Amazon CloudWatch</div>
+                  <div data-i18n="cwSub" class="text-[11px] text-slate-500">Real-vaqt monitoring</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-100 border border-slate-200">
+                <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 font-bold text-xs">IAM</div>
+                <div>
+                  <div class="text-xs font-bold text-aws-navy">IAM Roles</div>
+                  <div data-i18n="iamSub" class="text-[11px] text-slate-500">Xavfsiz ruxsatlar</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-100 border border-slate-200">
+                <div class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 font-bold text-xs">SM</div>
+                <div>
+                  <div class="text-xs font-bold text-aws-navy">AWS Secrets Manager</div>
+                  <div data-i18n="smSub" class="text-[11px] text-slate-500">Parollar xavfsizligi</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Selected Node Detail Card -->
+        <div id="stepDetailCard" class="mt-6 rounded-2xl bg-aws-navy text-white p-5 sm:p-6 border border-slate-700 animate-fade-in">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+            <span id="detailBadge" class="inline-block w-fit text-xs font-bold px-3 py-1 rounded-full bg-aws-orange text-aws-navy">1-qadam: Route 53</span>
+            <span id="detailMetaLabel" class="text-xs text-slate-400">Tanlangan blok tafsiloti</span>
+          </div>
+          <h3 id="detailTitle" class="text-lg sm:text-xl font-bold mb-2">DNS yo‘naltirish (Amazon Route 53)</h3>
+          <p id="detailDesc" class="text-slate-300 text-sm sm:text-base leading-relaxed mb-4"></p>
+          <div class="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700 text-sm">
+            <span id="detailSpeechPrefix" class="text-aws-orange font-semibold">🎤 Taqdimot nutqi:</span>
+            <span id="detailSpeech" class="text-slate-200 italic ml-1"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Speaker Notes Toggle Panel -->
+      <div class="mt-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <button id="toggleNotesBtn" type="button" class="w-full px-6 py-4 flex items-center justify-between bg-slate-50 hover:bg-slate-100 transition text-left">
+          <div class="flex items-center gap-3">
+            <span class="text-xl">🎤</span>
+            <div>
+              <div data-i18n="notesTitle" class="font-bold text-aws-navy text-sm sm:text-base">Taqdimot nutqi (Speaker notes)</div>
+              <div data-i18n="notesSub" class="text-xs text-slate-500">Himoya paytida tez aytib berish uchun qisqa gaplar</div>
+            </div>
+          </div>
+          <svg id="notesArrow" class="w-5 h-5 text-slate-500 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+          </svg>
+        </button>
+        <div id="speakerNotesContent" class="p-6 border-t border-slate-200 space-y-3 text-sm text-slate-700">
+          <div id="note1" class="p-3 rounded-xl bg-indigo-50/60 border border-indigo-100"></div><div id="note2" class="p-3 rounded-xl bg-sky-50/60 border border-sky-100"></div>
+          <div id="note34" class="p-3 rounded-xl bg-amber-50/60 border border-amber-100"></div>
+          <div id="note5ab" class="p-3 rounded-xl bg-blue-50/60 border border-blue-100"></div>
+          <div id="note5c" class="p-3 rounded-xl bg-purple-50/60 border border-purple-100"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Flash-Sale Banner, Queue Simulator & Product Catalog -->
+    <section id="aksiya" class="scroll-mt-24 space-y-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span data-i18n="flashSecLabel" class="text-aws-orange font-semibold text-sm uppercase tracking-wider">Jonli amaliy sinov</span>
+          <h2 data-i18n="flashSecTitle" class="text-2xl sm:text-3xl font-bold text-aws-navy mt-1">Aksiya navbati, chek buyruqlari va mahsulotlar</h2>
+        </div>
+        <p data-i18n="flashSecSub" class="text-slate-500 text-sm">Aksiya payti baza qotmasligi va mijozga chek tayyorligi haqida buyruq berish</p>
+      </div>
+
+      <!-- Promotional Flash-Sale Banner -->
+      <div class="rounded-3xl bg-gradient-to-r from-aws-navy via-slate-900 to-amber-950 text-white p-6 sm:p-8 border border-aws-orange/40 shadow-md flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="space-y-2 max-w-2xl">
+          <span id="promoBadge" class="inline-block px-3 py-1 rounded-full bg-aws-orange text-aws-navy text-xs font-extrabold uppercase tracking-wide">
+            ⚡ Mega Aksiya — 30% gacha chegirma
+          </span>
+          <h3 id="promoTitle" class="text-xl sm:text-2xl font-bold">Aksiya vaqtida minglab buyurtmalar tushsa ham baza qotmaydi!</h3>
+          <p id="promoDesc" class="text-slate-300 text-sm leading-relaxed">
+            Katalog va savat <strong>ElastiCache Redis</strong> hamda <strong>RDS Read Replica</strong> orqali tezkor ishlaydi, buyurtmalar esa <strong>SQS → Lambda</strong> navbatida navbatma-navbat bajarilib, mijozga tayyor chek haqida buyruq yuboriladi.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-3 shrink-0">
+          <button id="burstOrdersBtn" type="button" class="px-5 py-3 rounded-xl bg-aws-orange hover:bg-amber-500 text-aws-navy font-bold text-sm shadow-lg shadow-aws-orange/20 transition">
+            Aksiya oqimini yuborish (+5 buyurtma)
+          </button>
+          <button id="resetSimBtn" type="button" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-semibold text-sm transition">
+            Tozalash
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Customer Command / Receipt Banner -->
+      <div id="customerCommandBox" class="rounded-2xl bg-emerald-50 border-2 border-emerald-300 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-base shrink-0">✓</div>
+          <div>
+            <div id="commandTag" class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Mijozga yuborilgan buyruq (Lambda → SMS / Chek)</div>
+            <div id="customerCommandText" class="text-sm sm:text-base font-bold text-aws-navy mt-0.5">
+              Hurmatli mijoz, tizim aksiya buyurtmalarini qabul qilishga tayyor! Mahsulot tanlab buyurtma bering.
+            </div>
+          </div>
+        </div>
+        <span id="commandMetaBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-white border border-emerald-200 text-emerald-800 w-fit shrink-0">
+          SQS + Lambda faol
+        </span>
+      </div>
+
+      <!-- Queue vs DB Load Telemetry & SQS/Lambda Log --><div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+          <h3 id="telemetryTitle" class="font-bold text-base sm:text-lg text-aws-navy">Baza yuklamasi va Navbat holati</h3>
+
+          <div class="grid grid-cols-3 gap-3 text-center">
+            <div class="p-3 rounded-xl bg-purple-50 border border-purple-200">
+              <div id="sqsCountLabel" class="text-[11px] font-semibold text-purple-800">SQS Navbat</div>
+              <div id="sqsQueueCount" class="text-xl font-extrabold text-purple-950 mt-0.5">0</div>
+            </div>
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+              <div id="receiptsCountLabel" class="text-[11px] font-semibold text-emerald-800">Tayyor Chek</div>
+              <div id="readyReceiptsCount" class="text-xl font-extrabold text-emerald-950 mt-0.5">0</div>
+            </div>
+            <div class="p-3 rounded-xl bg-sky-50 border border-sky-200">
+              <div id="dbLoadLabel" class="text-[11px] font-semibold text-sky-800">RDS Primary</div>
+              <div id="dbLoadStatus" class="text-sm font-extrabold text-sky-950 mt-1.5">Barqaror (18%)</div>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1.5">
+            <div id="flowExplain1"><strong>1. Redis + Read Replica:</strong> Katalog va narxlar keshdan o‘qiladi — o‘qish bazasi qiynalmaydi.</div>
+            <div id="flowExplain2"><strong>2. SQS navbat:</strong> Buyurtmalar navbatga tushadi, RDS Primary bazaga faqat nazoratli oqimda yoziladi.</div>
+            <div id="flowExplain3"><strong>3. Lambda chek buyrug‘i:</strong> Chek yaratilib, mijozga tayyorlik haqida buyruq chiqariladi.</div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <h3 id="feedTitle" class="font-bold text-base sm:text-lg text-aws-navy">SQS → Lambda bajarilish jurnali</h3>
+            <span id="feedBadge" class="text-xs font-semibold text-slate-500">Real-vaqt log</span>
+          </div>
+          <ul id="queueEventLog" class="space-y-2 max-h-56 overflow-y-auto text-xs sm:text-sm flex-1">
+            <li class="p-3 rounded-xl bg-slate-50 border border-slate-100 text-slate-500">
+              Hozircha yangi aksiya buyurtmasi yo‘q. Quyidagi mahsulotlardan birini tanlang yoki aksiya oqimini yuboring.
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Product Catalog -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+          <div>
+            <h3 id="catalogTitle" class="font-bold text-lg sm:text-xl text-aws-navy">Aksiya mahsulotlari ro‘yxati</h3>
+            <p id="catalogSub" class="text-xs sm:text-sm text-slate-500">Rasmlar S3 (WebP) + CloudFront orqali yuklanadi; buyurtma bosilganda SQS navbatiga tushadi</p>
+          </div>
+          <span id="redisHitBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-red-50 text-red-700 border border-red-200 w-fit">
+            Redis Cache HIT: 96%
+          </span>
+        </div>
+
+        <div id="productCatalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- 3. Section: Foydalanilgan AWS xizmatlari -->
+    <section id="xizmatlar" class="scroll-mt-24">
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-6 gap-4">
+        <div>
+          <span data-i18n="sec3Label" class="text-aws-sky font-semibold text-sm uppercase tracking-wider">3-bo‘lim</span>
+          <h2 data-i18n="sec3Title" class="text-2xl sm:text-3xl font-bold text-aws-navy mt-1">Foydalanilgan AWS xizmatlari</h2>
+        </div><div class="relative w-full md:w-72">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+          </svg>
+          <input id="serviceSearch" type="text" placeholder="Xizmat yoki vazifani qidirish..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-aws-orange focus:border-aws-orange shadow-sm" />
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-aws-navy text-white text-xs sm:text-sm uppercase tracking-wider">
+                <th data-i18n="thPart" class="py-4 px-5 font-semibold">Qism</th>
+                <th data-i18n="thService" class="py-4 px-5 font-semibold">AWS Xizmati / Texnologiya</th>
+                <th data-i18n="thRole" class="py-4 px-5 font-semibold">Vazifasi</th>
+              </tr>
+            </thead>
+            <tbody id="servicesTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+        <div id="noResultsMsg" data-i18n="noResults" class="hidden py-8 text-center text-slate-500 text-sm">
+          Hech qanday mos xizmat topilmadi.
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Section: Xavfsizlik va Zaxiralash -->
+    <section id="xavfsizlik" class="scroll-mt-24">
+      <div class="mb-8">
+        <span data-i18n="sec4Label" class="text-aws-sky font-semibold text-sm uppercase tracking-wider">4-bo‘lim</span>
+        <h2 data-i18n="sec4Title" class="text-2xl sm:text-3xl font-bold text-aws-navy mt-1">Xavfsizlik va Zaxiralash</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:-translate-y-1 transition">
+          <h3 data-i18n="sec4Card1Title" class="font-bold text-aws-navy mb-2">Tarmoq izolyatsiyasi (VPC)</h3>
+          <p data-i18n="sec4Card1Desc" class="text-slate-600 text-sm leading-relaxed"></p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:-translate-y-1 transition">
+          <h3 data-i18n="sec4Card2Title" class="font-bold text-aws-navy mb-2">Shifrlash va Kirish</h3>
+          <p data-i18n="sec4Card2Desc" class="text-slate-600 text-sm leading-relaxed"></p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:-translate-y-1 transition">
+          <h3 data-i18n="sec4Card3Title" class="font-bold text-aws-navy mb-2">Kalitlarsiz ulanish</h3>
+          <p data-i18n="sec4Card3Desc" class="text-slate-600 text-sm leading-relaxed"></p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:-translate-y-1 transition">
+          <h3 data-i18n="sec4Card4Title" class="font-bold text-aws-navy mb-2">Uzluksiz ishlash va Backup</h3>
+          <p data-i18n="sec4Card4Desc" class="text-slate-600 text-sm leading-relaxed"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Section: Xarajatlarni optimallashtirish -->
+    <section id="xarajatlar" class="scroll-mt-24">
+      <div class="mb-8">
+        <span data-i18n="sec5Label" class="text-aws-sky font-semibold text-sm uppercase tracking-wider">5-bo‘lim</span>
+        <h2 data-i18n="sec5Title" class="text-2xl sm:text-3xl font-bold text-aws-navy mt-1">Xarajatlarni optimallashtirish</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6"><div class="bg-gradient-to-br from-white to-slate-50 rounded-2xl p-6 border border-slate-200 shadow-sm">
+          <div class="text-aws-orange font-extrabold text-sm mb-2">01 / SCALE-IN</div>
+          <h3 data-i18n="sec5Card1Title" class="font-bold text-lg text-aws-navy mb-2">Keraksizini o‘chirish</h3>
+          <p data-i18n="sec5Card1Desc" class="text-slate-600 text-sm leading-relaxed"></p>
+        </div>
+
+        <div class="bg-gradient-to-br from-white to-slate-50 rounded-2xl p-6 border border-slate-200 shadow-sm">
+          <div class="text-aws-sky font-extrabold text-sm mb-2">02 / RESERVED + SPOT</div>
+          <h3 data-i18n="sec5Card2Title" class="font-bold text-lg text-aws-navy mb-2">Aralash tariflar</h3>
+          <p data-i18n="sec5Card2Desc" class="text-slate-600 text-sm leading-relaxed"></p>
+        </div>
+
+        <div class="bg-gradient-to-br from-aws-navy to-slate-800 text-white rounded-2xl p-6 border border-slate-700 shadow-md">
+          <div class="text-aws-orange font-extrabold text-sm mb-2">03 / CDN &amp; WEBP</div>
+          <h3 data-i18n="sec5Card3Title" class="font-bold text-lg mb-2">70–80% gacha tejash</h3>
+          <p data-i18n="sec5Card3Desc" class="text-slate-300 text-sm leading-relaxed"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Section: Kelajakdagi rivojlantirish rejasi -->
+    <section id="kelajak" class="scroll-mt-24">
+      <div class="mb-8">
+        <span data-i18n="sec6Label" class="text-aws-sky font-semibold text-sm uppercase tracking-wider">6-bo‘lim</span>
+        <h2 data-i18n="sec6Title" class="text-2xl sm:text-3xl font-bold text-aws-navy mt-1">Kelajakdagi rivojlantirish rejasi</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl p-6 border-l-4 border-l-aws-orange border border-slate-200 shadow-sm">
+          <div class="flex items-center gap-2 text-xs font-bold text-aws-orange uppercase mb-2">
+            <span>Roadmap #1</span>
+          </div>
+          <h3 data-i18n="sec6Card1Title" class="font-bold text-lg text-aws-navy mb-2">CI/CD avtomatlashtirish</h3>
+          <p data-i18n="sec6Card1Desc" class="text-slate-600 text-sm leading-relaxed"></p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 border-l-4 border-l-aws-sky border border-slate-200 shadow-sm">
+          <div class="flex items-center gap-2 text-xs font-bold text-aws-sky uppercase mb-2">
+            <span>Roadmap #2</span>
+          </div>
+          <h3 data-i18n="sec6Card2Title" class="font-bold text-lg text-aws-navy mb-2">Infrastructure as Code (IaC)</h3>
+          <p data-i18n="sec6Card2Desc" class="text-slate-600 text-sm leading-relaxed"></p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-aws-navy text-slate-400 border-t border-slate-800 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div data-i18n="footerText" class="text-sm text-center sm:text-left">
+        © 2026 Cloud-Shops — AWS Bulutli Arxitektura Loyihasi
+      </div>
+      <a href="#top" data-i18n="backToTop" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition">
+        Yuqoriga qaytish
+      </a>
+    </div>
+  </footer>
+
+  <!-- Application Logic (3 Languages, Flash-Sale Simulator, LocalStorage + Optional Firebase Auth/Notes) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      deleteDoc,
+      doc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";const i18n = {
+      uz: {
+        brandSub: 'AWS Arxitektura',
+        navDesc: 'Tavsif',
+        navArch: 'Arxitektura',
+        navFlash: 'Aksiya & Katalog',
+        navServices: 'Xizmatlar',
+        navSecurity: 'Xavfsizlik',
+        navCost: 'Xarajatlar',
+        navFuture: 'Kelajak',
+        signInBtn: 'Kirish',
+        accountBtnSignedIn: 'Hisob',
+        modalTitle: 'Hisob / Kirish',
+        authPassLabel: 'Parol',
+        activeAccountBadge: '● Faol hisob',
+        authGuestInfo: 'Hisobingiz bilan kiring yoki mehmon/demo rejimida davom eting. Kirgan foydalanuvchilar o‘z eslatmalarini saqlashi mumkin.',
+        loginSubmitBtn: 'Kirish',
+        registerBtn: 'Ro‘yxatdan o‘tish',
+        guestDemoBtn: 'Mehmon / Demo rejimida kirish',
+        userNoteLabel: 'Shaxsiy eslatmalar',
+        userNotePlaceholder: 'Eslatma yozing...',
+        saveNoteBtn: 'Saqlash',
+        signOutBtn: 'Hisobdan chiqish',
+        authDemoLabel: 'Mehmon / Demo foydalanuvchi',
+        authInvalidInput: 'Email va kamida 6 belgili parol kiriting.',
+        authWrongCreds: 'Email yoki parol noto‘g‘ri.',
+        authEmailExists: 'Bu email allaqachon ro‘yxatdan o‘tgan.',
+        authLoggedIn: 'Hisobga muvaffaqiyatli kirdingiz!',
+        authRegistered: 'Ro‘yxatdan o‘tish muvaffaqiyatli!',
+        authNoteSaved: 'Eslatma saqlandi.',
+        authNoNotes: 'Hozircha eslatmalar yo‘q.',
+        heroBadge: 'AWS Cloud Loyiha & Taqdimot',
+        heroSubtitle: 'Elektron tijorat (E-commerce) veb-platformasi uchun yuqori yuklamalarga chidamli, xavfsiz, tezkor va avtomatik kengayadigan AWS bulutli arxitekturasi.',
+        ctaArch: 'Arxitekturani ko‘rish',
+        ctaFlash: 'Aksiya & Katalog sinovi',
+        ctaServices: 'AWS xizmatlar jadvali',
+        statSaving: 'xarajat tejash',
+        statMultiAz: 'yuqori ishonchlilik',
+        statScaling: 'avtomatik kengayish',
+        statRealtime: 'Real-vaqt',
+        statMonitoring: 'CloudWatch monitoring',
+        sec1Label: '1-bo‘lim',
+        sec1Title: 'Loyiha tavsifi',
+        sec1Sub: 'Cloud-Shops platformasining asosiy talablari va maqsadi',
+        card1Title: 'Loyiha nomi va turi',
+        card1Name: '<strong>Loyiha nomi:</strong> Cloud-Shops',
+        card1Type: '<strong>Loyiha turi:</strong> Elektron tijorat (E-commerce) veb-platformasi',
+        card2Title: 'Yuklama xususiyati',
+        card2Desc: 'Oddiy kunlarda o‘rtacha trafik; aksiya va chegirma kunlarida esa tashrif buyuruvchilar sonining keskin o‘sishi (Dynamic workload).',
+        card3Title: 'Loyiha maqsadi',
+        card3Desc: 'Katta yuklamalarga chidamli, xavfsiz, tezkor va avtomatik kengayadigan (scalable) AWS arxitekturasini yaratish.',
+        funcTitle: 'Asosiy funksiyalar',
+        func1Title: '1. Katalog va qidiruv',
+        func1Desc: 'Mahsulotlar katalogini ko‘rish, qidirish va filtrlash.',
+        func2Title: '2. Tezkor media',
+        func2Desc: 'Rasmlar va media fayllarni tez yuklash.',
+        func3Title: '3. Hisob va buyurtmalar',
+        func3Desc: 'Foydalanuvchi hisoblari (ro‘yxatdan o‘tish, savat) va buyurtmalarni boshqarish.',
+        sec2Label: '2-bo‘lim',
+        sec2Title: 'Interaktiv AWS Arxitektura diagrammasi',
+        clickHint: 'Batafsil ko‘rish uchun bloklarni bosing',
+        usersNode: 'Foydalanuvchilar',
+        step1Badge: '1-qadam',
+        node1Sub: 'Domen va trafikni ikkiga yo‘naltirish',
+        flowMedia: 'Media / Rasmlar',
+        flowApi: 'API / Buyurtmalar',
+        mediaLayerLabel: 'Media va CDN qatlami',
+        step2aBadge: '2a-qadam',
+        node2aSub: 'CDN tezlashtirish va chekka himoya',
+        nodeS3Sub: 'Rasmlar ombori (WebP formati)',
+        step2bBadge: '2b-qadam',
+        nodeWafSub: 'DDoS, botlar va SQL-inʼeksiyadan himoya',
+        vpcLabel: 'Amazon VPC (Tarmoq izolyatsiyasi)',
+        publicSubnetLabel: 'Public Subnet',step3Badge: '3-qadam',
+        nodeAlbSub: 'Trafikni sog‘lom serverlarga teng taqsimlash',
+        privateSubnetLabel: 'Private Subnet (Internetdan yopiq)',
+        step4Badge: '4-qadam',
+        nodeEc2Sub: 'Backend: Node.js / Go + Next.js (Reserved + Spot)',
+        nodeRedisSub: 'Redis kesh (katalog & savat)',
+        nodeRdsSub: 'Primary + Read Replica (Multi-AZ)',
+        nodeSqsSub: 'SMS / Chek (asinxron)',
+        cwSub: 'Real-vaqt monitoring',
+        iamSub: 'Xavfsiz ruxsatlar',
+        smSub: 'Parollar xavfsizligi',
+        detailMetaLabel: 'Tanlangan blok tafsiloti',
+        detailSpeechPrefix: '🎤 Taqdimot nutqi:',
+        notesTitle: 'Taqdimot nutqi (Speaker notes)',
+        notesSub: 'Himoya paytida tez aytib berish uchun qisqa gaplar',
+        note1: '<strong class="text-indigo-800">1 (Route 53):</strong> <em>"Mijoz saytga kirganda Route 53 trafikni ikkiga ajratadi: rasmlarni CDN’ga, buyurtmalarni esa serverga."</em>',
+        note2: '<strong class="text-sky-800">2 (WAF + CloudFront + S3):</strong> <em>"WAF hujumlarni toʻsadi. Rasmlar S3 da WebP boʻlib turadi va CloudFront orqali tez yuklanadi — bu serverni qiynamaydi va 70–80% pulni tejaydi."</em>',
+        note34: '<strong class="text-amber-800">3–4 (ALB + Auto Scaling):</strong> <em>"Public Subnet’dagi ALB yukni Private Subnet’dagi EC2 serverlarga boʻladi. Aksiya kuni Spot serverlar qoʻshiladi, oddiy kuni faqat Reserved serverlar ishlaydi."</em>',
+        note5ab: '<strong class="text-blue-800">5a–5b (Redis + RDS):</strong> <em>"Tez-tez koʻriladigan savat va katalog Redis’dan olinadi, qidiruv Read Replica’ga, buyurtma yozish esa Multi-AZ Primary bazaga boradi."</em>',
+        note5c: '<strong class="text-purple-800">5c (SQS + Lambda):</strong> <em>"Buyurtma tushganda sayt qotmasligi uchun SMS va chek yasash SQS navbatiga tushadi va Lambda uni fonda bajarib qoʻyadi."</em>',
+        flashSecLabel: 'Jonli amaliy sinov',
+        flashSecTitle: 'Aksiya navbati, chek buyruqlari va mahsulotlar',
+        flashSecSub: 'Aksiya payti baza qotmasligi va mijozga chek tayyorligi haqida buyruq berish',
+        promoBadge: '⚡ Mega Aksiya — 30% gacha chegirma',
+        promoTitle: 'Aksiya vaqtida minglab buyurtmalar tushsa ham baza qotmaydi!',
+        promoDesc: 'Katalog va savat <strong>ElastiCache Redis</strong> hamda <strong>RDS Read Replica</strong> orqali tezkor ishlaydi, buyurtmalar esa <strong>SQS → Lambda</strong> navbatida navbatma-navbat bajarilib, mijozga tayyor chek haqida buyruq yuboriladi.',
+        burstOrdersBtn: 'Aksiya oqimini yuborish (+5 buyurtma)',
+        resetSimBtn: 'Tozalash',
+        commandTag: 'Mijozga yuborilgan buyruq (Lambda → SMS / Chek)',
+        commandIdleText: 'Hurmatli mijoz, tizim aksiya buyurtmalarini qabul qilishga tayyor! Mahsulot tanlab buyurtma bering.',
+        commandQueuedText: (orderId, item) => Hurmatli mijoz, #${orderId} ("${item}") buyurtmangiz SQS navbatiga qabul qilindi, baza qotmasligi uchun navbatma-navbat ishlanmoqda...,
+        commandReadyText: (orderId, item) => Hurmatli mijoz, #${orderId} ("${item}") buyurtmangiz bo‘yicha chekingiz tayyor bo‘ldi! SMS va elektron chek yuborildi.,
+        commandMetaBadge: 'SQS + Lambda faol',
+        telemetryTitle: 'Baza yuklamasi va Navbat holati',
+        sqsCountLabel: 'SQS Navbat',
+        receiptsCountLabel: 'Tayyor Chek',
+        dbLoadLabel: 'RDS Primary',
+        dbLoadSteady: (pct) => Barqaror (${pct}%),
+        flowExplain1: '<strong>1. Redis + Read Replica:</strong> Katalog va narxlar keshdan o‘qiladi — o‘qish bazasi qiynalmaydi.',
+        flowExplain2: '<strong>2. SQS navbat:</strong> Buyurtmalar navbatga tushadi, RDS Primary bazaga faqat nazoratli oqimda yoziladi.',
+        flowExplain3: '<strong>3. Lambda chek buyrug‘i:</strong> Chek yaratilib, mijozga tayyorlik haqida buyruq chiqariladi.',feedTitle: 'SQS → Lambda bajarilish jurnali',
+        feedBadge: 'Real-vaqt log',
+        feedEmpty: 'Hozircha yangi aksiya buyurtmasi yo‘q. Quyidagi mahsulotlardan birini tanlang yoki aksiya oqimini yuboring.',
+        logQueued: (orderId, item) => [SQS] #${orderId} "${item}" navbatga qo‘shildi (RDS Primary himoyalangan).,
+        logReady: (orderId, item) => [Lambda] #${orderId} chek tayyor — Buyruq: "Hurmatli mijoz, chekingiz tayyor bo‘ldi!" (${item}),
+        catalogTitle: 'Aksiya mahsulotlari ro‘yxati',
+        catalogSub: 'Rasmlar S3 (WebP) + CloudFront orqali yuklanadi; buyurtma bosilganda SQS navbatiga tushadi',
+        redisHitBadge: 'Redis Cache HIT: 96%',
+        buyBtn: 'Buyurtma berish',
+        products: [
+          { id: 'p1', name: 'Cloud Pro Simsiz Quloqchin', tag: '-30% AKSIYA', oldPrice: '850 000 so‘m', price: '590 000 so‘m', desc: 'Tezkor ulanish, uzoq batareya, S3 WebP rasm.' },
+          { id: 'p2', name: 'Smart Watch Series X', tag: '-25% AKSIYA', oldPrice: '1 400 000 so‘m', price: '1 050 000 so‘m', desc: 'Salomatlik va bildirishnomalar, Redis keshlangan katalog.' },
+          { id: 'p3', name: 'Mexanik Klaviatura RGB', tag: '-20% AKSIYA', oldPrice: '680 000 so‘m', price: '540 000 so‘m', desc: 'Ofis va dasturlash uchun qulay, tezkor yetkazib berish.' },
+          { id: 'p4', name: 'USB-C Tezkor Quvvatlagich 100W', tag: '-35% AKSIYA', oldPrice: '420 000 so‘m', price: '275 000 so‘m', desc: 'Bir nechta qurilmani bir vaqtda xavfsiz quvvatlaydi.' }
+        ],
+        sec3Label: '3-bo‘lim',
+        sec3Title: 'Foydalanilgan AWS xizmatlari',
+        searchPlaceholder: 'Xizmat yoki vazifani qidirish...',
+        thPart: 'Qism',
+        thService: 'AWS Xizmati / Texnologiya',
+        thRole: 'Vazifasi',
+        noResults: 'Hech qanday mos xizmat topilmadi.',
+        services: [
+          ['DNS', 'Amazon Route 53', 'Domen va trafikni to‘g‘ri manzilga yo‘naltiradi'],
+          ['Xavfsizlik (Chekka)', 'AWS WAF', 'DDoS, botlar va zararli so‘rovlarni to‘sadi'],
+          ['CDN va Media', 'Amazon CloudFront + S3', 'Rasmlarni arzon saqlaydi va tez yetkazadi'],
+          ['Yuklama taqsimlash', 'Application Load Balancer (ALB)', 'Trafikni sog‘lom serverlarga teng bo‘ladi'],
+          ['Hisoblash (Compute)', 'EC2 Auto Scaling (Next.js + Node.js/Go)', 'Yuklamaga qarab serverlar sonini boshqaradi'],
+          ['Tezkor kesh', 'Amazon ElastiCache (Redis)', 'Katalog, sessiya va savatni tezlashtiradi'],
+          ['Ma’lumotlar bazasi', 'Amazon RDS (PostgreSQL)', 'Buyurtma va hisoblarni saqlaydi (Primary + Replica)'],
+          ['Navbat va Worker', 'Amazon SQS + AWS Lambda', 'SMS/Chek vazifalarini fonda bajaradi'],
+          ['Kalitlar va Monitoring', 'Secrets Manager, IAM, CloudWatch', 'Parollar xavfsizligi, ruxsatlar va real-vaqt nazorati']
+        ],
+        sec4Label: '4-bo‘lim',
+        sec4Title: 'Xavfsizlik va Zaxiralash',
+        sec4Card1Title: 'Tarmoq izolyatsiyasi (VPC)',
+        sec4Card1Desc: 'Faqat Load Balancer <strong>Public Subnet</strong>’da turadi; backend serverlar, Redis va RDS bazasi <strong>Private Subnet</strong>’da internetdan yopiq saqlanadi.',
+        sec4Card2Title: 'Shifrlash va Kirish',
+        sec4Card2Desc: 'Barcha aloqa <strong>HTTPS (SSL/TLS)</strong> orqali shifrlanadi; autentifikatsiya <strong>JWT / OAuth 2.0</strong> va hashlangan parollar bilan ishlaydi.',
+        sec4Card3Title: 'Kalitlarsiz ulanish',
+        sec4Card3Desc: 'Kod ichida parollar saqlanmaydi — serverlar S3/SQS ga <strong>IAM Roles</strong>, bazaga esa <strong>AWS Secrets Manager</strong> orqali ulanadi.',
+        sec4Card4Title: 'Uzluksiz ishlash va Backup',
+        sec4Card4Desc: 'RDS <strong>Multi-AZ</strong> rejimida ishlaydi. Har kuni avtomatik backup olinadi, S3’da esa <strong>Versioning</strong> yoqiladi.',
+        sec5Label: '5-bo‘lim',sec5Title: 'Xarajatlarni optimallashtirish',
+        sec5Card1Title: 'Keraksizini o‘chirish',
+        sec5Card1Desc: 'Aksiya tugashi bilan qo‘shimcha EC2 serverlar avtomatik o‘chiriladi — faqat ishlatilgan vaqt uchun to‘lov qilinadi.',
+        sec5Card2Title: 'Aralash tariflar',
+        sec5Card2Desc: 'Doimiy bazaviy serverlar chegirmali <strong>Reserved Instances</strong>, aksiya payti qo‘shiladiganlari esa arzon <strong>Spot Instances</strong> orqali olinadi.',
+        sec5Card3Title: '70–80% gacha tejash',
+        sec5Card3Desc: 'Rasmlar WebP formatida siqilib, CloudFront’da keshlangani uchun S3 va chiquvchi trafik xarajati keskin kamayadi.',
+        sec6Label: '6-bo‘lim',
+        sec6Title: 'Kelajakdagi rivojlantirish rejasi',
+        sec6Card1Title: 'CI/CD avtomatlashtirish',
+        sec6Card1Desc: '<strong>GitHub Actions</strong> yoki <strong>AWS CodePipeline</strong> orqali kodni avtomatik test qilish va serverlarga chiqarish.',
+        sec6Card2Title: 'Infrastructure as Code (IaC)',
+        sec6Card2Desc: 'Butun arxitekturani <strong>Terraform</strong> yoki <strong>AWS CloudFormation</strong> kodiga o‘tkazib, bir klikda ishga tushiriladigan qilish.',
+        footerText: '© 2026 Cloud-Shops — AWS Bulutli Arxitektura Loyihasi',
+        backToTop: 'Yuqoriga qaytish',
+        steps: {
+          '1': {
+            badge: '1-qadam: Route 53',
+            title: 'DNS yo‘naltirish (Amazon Route 53)',
+            desc: 'Foydalanuvchi saytni ochganda, Route 53 rasmlar so‘rovini CloudFront’ga, sayt va buyurtma so‘rovlarini esa Load Balancer’ga yo‘naltiradi.',
+            speech: '"Mijoz saytga kirganda Route 53 trafikni ikkiga ajratadi: rasmlarni CDN’ga, buyurtmalarni esa serverga."'
+          },
+          '2': {
+            badge: '2-qadam: WAF + CloudFront + S3',
+            title: 'Himoya va Tezlik (AWS WAF + CloudFront + S3)',
+            desc: 'AWS WAF SQL-inʼeksiya, botlar va DDoS hujumlarni eng chekkada bloklaydi. Mahsulot rasmlari Amazon S3 omborida (siqilgan WebP formatida) saqlanadi va CloudFront (CDN) orqali foydalanuvchiga eng yaqin serverdan tez yuklanadi.',
+            speech: '"WAF hujumlarni toʻsadi. Rasmlar S3 da WebP boʻlib turadi va CloudFront orqali tez yuklanadi — bu serverni qiynamaydi va 70–80% pulni tejaydi."'
+          },
+          '3': {
+            badge: '3-qadam: ALB',
+            title: 'Yuklama taqsimoti (Application Load Balancer)',
+            desc: 'Public Subnet’da turib, kelgan barcha API va buyurtma so‘rovlarini Private Subnet’dagi sog‘lom backend serverlarga teng taqsimlaydi.',
+            speech: '"Public Subnet’dagi ALB yukni Private Subnet’dagi EC2 serverlarga boʻladi. Aksiya kuni Spot serverlar qoʻshiladi, oddiy kuni faqat Reserved serverlar ishlaydi."'
+          },
+          '4': {
+            badge: '4-qadam: Auto Scaling',
+            title: 'Avtomatik kengayish (EC2 Auto Scaling Group)',
+            desc: 'Aksiya kunlari trafik oshsa avtomatik yangi serverlar qo‘shadi (Scale-out), tunda yoki oddiy kunlarda ortiqchasini o‘chirib pulni tejaydi (Scale-in).',
+            speech: '"Public Subnet’dagi ALB yukni Private Subnet’dagi EC2 serverlarga boʻladi. Aksiya kuni Spot serverlar qoʻshiladi, oddiy kuni faqat Reserved serverlar ishlaydi."'
+          },
+          '5ab': {
+            badge: '5a–5b: Redis + RDS',
+            title: 'Tezkor kesh va Ma’lumotlar bazasi (ElastiCache + RDS)',
+            desc: 'Eng ko‘p ko‘riladigan mahsulotlar, sessiya va savat Redis RAM’da saqlanadi. Buyurtma yozish Primary bazaga, katalogdan qidirish/o‘qish esa Read Replica ga boradi. Multi-AZ rejimi uzluksiz ishlashni ta’minlaydi.',
+            speech: '"Tez-tez koʻriladigan savat va katalog Redis’dan olinadi, qidiruv Read Replica’ga, buyurtma yozish esa Multi-AZ Primary bazaga boradi."'
+          },
+          '5c': {badge: '5c: SQS + Lambda',
+            title: 'Navbat va Fonda ishlash (Amazon SQS + AWS Lambda)',
+            desc: 'Bir vaqtda minglab buyurtma tushsa, sayt qotib qolmasligi uchun SMS yuborish, chek yaratish va omborni yangilash SQS navbatiga tashlanadi. AWS Lambda ularni navbatdan olib fonda bajaradi.',
+            speech: '"Buyurtma tushganda sayt qotmasligi uchun SMS va chek yasash SQS navbatiga tushadi va Lambda uni fonda bajarib qoʻyadi."'
+          }
+        }
+      },
+      ru: {
+        brandSub: 'AWS Архитектура',
+        navDesc: 'Описание',
+        navArch: 'Архитектура',
+        navFlash: 'Акция и Каталог',
+        navServices: 'Сервисы',
+        navSecurity: 'Безопасность',
+        navCost: 'Затраты',
+        navFuture: 'Планы',
+        signInBtn: 'Войти',
+        accountBtnSignedIn: 'Аккаунт',
+        modalTitle: 'Аккаунт / Вход',
+        authPassLabel: 'Пароль',
+        activeAccountBadge: '● Активный аккаунт',
+        authGuestInfo: 'Войдите в свой аккаунт или продолжите в гостевом/демо-режиме. Авторизованные пользователи могут сохранять заметки.',
+        loginSubmitBtn: 'Войти',
+        registerBtn: 'Регистрация',
+        guestDemoBtn: 'Войти как гость / Demo',
+        userNoteLabel: 'Личные заметки',
+        userNotePlaceholder: 'Введите заметку...',
+        saveNoteBtn: 'Сохранить',
+        signOutBtn: 'Выйти',
+        authDemoLabel: 'Гость / Demo пользователь',
+        authInvalidInput: 'Введите email и пароль (минимум 6 символов).',
+        authWrongCreds: 'Неверный email или пароль.',
+        authEmailExists: 'Этот email уже зарегистрирован.',
+        authLoggedIn: 'Вы успешно вошли!',
+        authRegistered: 'Регистрация прошла успешно!',
+        authNoteSaved: 'Заметка сохранена.',
+        authNoNotes: 'Пока нет заметок.',
+        heroBadge: 'AWS Cloud Проект и Презентация',
+        heroSubtitle: 'Отказоустойчивая, безопасная, быстрая и автомасштабируемая облачная архитектура AWS для e-commerce платформы.',
+        ctaArch: 'Смотреть архитектуру',
+        ctaFlash: 'Тест акции и каталога',
+        ctaServices: 'Таблица сервисов AWS',
+        statSaving: 'экономия затрат',
+        statMultiAz: 'высокая доступность',
+        statScaling: 'автомасштабирование',
+        statRealtime: 'Real-time',
+        statMonitoring: 'CloudWatch мониторинг',
+        sec1Label: 'Раздел 1',
+        sec1Title: 'Описание проекта',
+        sec1Sub: 'Ключевые требования и цели платформы Cloud-Shops',
+        card1Title: 'Название и тип проекта',
+        card1Name: '<strong>Название проекта:</strong> Cloud-Shops',
+        card1Type: '<strong>Тип проекта:</strong> Платформа электронной коммерции (E-commerce)',
+        card2Title: 'Характер нагрузки',
+        card2Desc: 'Умеренный трафик в обычные дни и резкий рост посетителей во время акций и распродаж (Dynamic workload).',
+        card3Title: 'Цель проекта',
+        card3Desc: 'Создать масштабируемую (scalable), безопасную, быструю и устойчивую к высоким нагрузкам архитектуру AWS.',
+        funcTitle: 'Основные функции',
+        func1Title: '1. Каталог и поиск',
+        func1Desc: 'Просмотр, поиск и фильтрация каталога товаров.',
+        func2Title: '2. Быстрые медиа',
+        func2Desc: 'Быстрая загрузка изображений и медиафайлов.',
+        func3Title: '3. Аккаунты и заказы',
+        func3Desc: 'Учетные записи пользователей (регистрация, корзина) и управление заказами.',
+        sec2Label: 'Раздел 2',
+        sec2Title: 'Интерактивная диаграмма архитектуры AWS',
+        clickHint: 'Нажмите на блок для подробностей',
+        usersNode: 'Пользователи',
+        step1Badge: 'Шаг 1',
+        node1Sub: 'Разделение DNS и трафика на два потока',
+        flowMedia: 'Медиа / Картинки',
+        flowApi: 'API / Заказы',
+        mediaLayerLabel: 'Слой медиа и CDN',
+        step2aBadge: 'Шаг 2a',node2aSub: 'Ускорение CDN и защита на границе',
+        nodeS3Sub: 'Хранилище картинок (формат WebP)',
+        step2bBadge: 'Шаг 2b',
+        nodeWafSub: 'Защита от DDoS, ботов и SQL-инъекций',
+        vpcLabel: 'Amazon VPC (Сетевая изоляция)',
+        publicSubnetLabel: 'Public Subnet',
+        step3Badge: 'Шаг 3',
+        nodeAlbSub: 'Балансировка трафика между здоровыми серверами',
+        privateSubnetLabel: 'Private Subnet (Закрыта извне)',
+        step4Badge: 'Шаг 4',
+        nodeEc2Sub: 'Backend: Node.js / Go + Next.js (Reserved + Spot)',
+        nodeRedisSub: 'Кэш Redis (каталог и корзина)',
+        nodeRdsSub: 'Primary + Read Replica (Multi-AZ)',
+        nodeSqsSub: 'SMS / Чек (асинхронно)',
+        cwSub: 'Мониторинг в реальном времени',
+        iamSub: 'Безопасные права доступа',
+        smSub: 'Безопасность паролей',
+        detailMetaLabel: 'Детали выбранного блока',
+        detailSpeechPrefix: '🎤 Речь для презентации:',
+        notesTitle: 'Речь для презентации (Speaker notes)',
+        notesSub: 'Краткие тезисы для защиты проекта',
+        note1: '<strong class="text-indigo-800">1 (Route 53):</strong> <em>"Когда клиент заходит на сайт, Route 53 делит трафик: картинки направляет в CDN, а заказы — на сервер."</em>',
+        note2: '<strong class="text-sky-800">2 (WAF + CloudFront + S3):</strong> <em>"WAF блокирует атаки. Картинки хранятся в S3 в WebP и быстро отдаются через CloudFront — это разгружает сервер и экономит 70–80% бюджета."</em>',
+        note34: '<strong class="text-amber-800">3–4 (ALB + Auto Scaling):</strong> <em>"ALB в Public Subnet распределяет нагрузку на EC2 в Private Subnet. В распродажи добавляются Spot-серверы, в обычные дни работают Reserved."</em>',
+        note5ab: '<strong class="text-blue-800">5a–5b (Redis + RDS):</strong> <em>"Частые товары и корзина берутся из Redis, поиск идет в Read Replica, а запись заказов — в Multi-AZ Primary базу."</em>',
+        note5c: '<strong class="text-purple-800">5c (SQS + Lambda):</strong> <em>"Чтобы сайт не тормозил при пике заказов, отправка SMS и формирование чеков идут в очередь SQS, а Lambda обрабатывает их в фоне."</em>',
+        flashSecLabel: 'Живой практический тест',
+        flashSecTitle: 'Очередь акции, команды чеков и товары',
+        flashSecSub: 'Защита БД от перегрузки в акцию и уведомление клиента о готовности чека',
+        promoBadge: '⚡ Мега Акция — скидки до 30%',
+        promoTitle: 'База не зависнет даже при наплыве заказов во время акции!',
+        promoDesc: 'Каталог и корзина работают быстро через <strong>ElastiCache Redis</strong> и <strong>RDS Read Replica</strong>, а заказы идут через <strong>SQS → Lambda</strong> с выдачей команды клиенту о готовности чека.',
+        burstOrdersBtn: 'Запустить поток акции (+5 заказов)',
+        resetSimBtn: 'Очистить',
+        commandTag: 'Команда клиенту (Lambda → SMS / Чек)',
+        commandIdleText: 'Уважаемый клиент, система готова принимать акционные заказы! Выберите товар и оформите заказ.',
+        commandQueuedText: (orderId, item) => Уважаемый клиент, заказ #${orderId} («${item}») поставлен в очередь SQS и обрабатывается без перегрузки БД...,
+        commandReadyText: (orderId, item) => Уважаемый клиент, ваш чек по заказу #${orderId} («${item}») готов! Отправлены SMS и электронный чек.,
+        commandMetaBadge: 'SQS + Lambda активно',
+        telemetryTitle: 'Нагрузка БД и Очередь',
+        sqsCountLabel: 'Очередь SQS',
+        receiptsCountLabel: 'Готово чеков',
+        dbLoadLabel: 'RDS Primary',
+        dbLoadSteady: (pct) => Стабильно (${pct}%),
+        flowExplain1: '<strong>1. Redis + Read Replica:</strong> Каталог и цены читаются из кэша — БД чтения не перегружается.',
+        flowExplain2: '<strong>2. Очередь SQS:</strong> Заказы буферизуются в очереди, запись в RDS Primary идет контролируемо.',flowExplain3: '<strong>3. Команда Lambda:</strong> Формируется чек и отправляется команда о его готовности.',
+        feedTitle: 'Журнал выполнения SQS → Lambda',
+        feedBadge: 'Live-лог',
+        feedEmpty: 'Пока нет новых акционных заказов. Выберите товар ниже или запустите поток акции.',
+        logQueued: (orderId, item) => [SQS] Заказ #${orderId} «${item}» добавлен в очередь (RDS Primary защищена).,
+        logReady: (orderId, item) => [Lambda] Чек #${orderId} готов — Команда: «Уважаемый клиент, ваш чек готов!» (${item}),
+        catalogTitle: 'Каталог акционных товаров',
+        catalogSub: 'Картинки отдаются через S3 (WebP) + CloudFront; заказ попадает в очередь SQS',
+        redisHitBadge: 'Redis Cache HIT: 96%',
+        buyBtn: 'Заказать',
+        products: [
+          { id: 'p1', name: 'Беспроводные наушники Cloud Pro', tag: '-30% АКЦИЯ', oldPrice: '850 000 сум', price: '590 000 сум', desc: 'Быстрое подключение, долгая батарея, фото WebP в S3.' },
+          { id: 'p2', name: 'Smart Watch Series X', tag: '-25% АКЦИЯ', oldPrice: '1 400 000 сум', price: '1 050 000 сум', desc: 'Уведомления и активность, каталог в кэше Redis.' },
+          { id: 'p3', name: 'Механическая клавиатура RGB', tag: '-20% АКЦИЯ', oldPrice: '680 000 сум', price: '540 000 сум', desc: 'Удобна для работы и кода, быстрая доставка.' },
+          { id: 'p4', name: 'Быстрое ЗУ USB-C 100W', tag: '-35% АКЦИЯ', oldPrice: '420 000 сум', price: '275 000 сум', desc: 'Безопасная зарядка нескольких устройств сразу.' }
+        ],
+        sec3Label: 'Раздел 3',
+        sec3Title: 'Используемые сервисы AWS',
+        searchPlaceholder: 'Поиск сервиса или задачи...',
+        thPart: 'Часть',
+        thService: 'Сервис AWS / Технология',
+        thRole: 'Задача',
+        noResults: 'Подходящих сервисов не найдено.',
+        services: [
+          ['DNS', 'Amazon Route 53', 'Маршрутизирует домен и трафик по назначению'],
+          ['Безопасность (Edge)', 'AWS WAF', 'Блокирует DDoS, ботов и вредоносные запросы'],
+          ['CDN и Медиа', 'Amazon CloudFront + S3', 'Дешево хранит картинки и быстро доставляет их'],
+          ['Балансировка', 'Application Load Balancer (ALB)', 'Равномерно распределяет трафик между серверами'],
+          ['Вычисления (Compute)', 'EC2 Auto Scaling (Next.js + Node.js/Go)', 'Масштабирует число серверов под нагрузку'],
+          ['Быстрый кэш', 'Amazon ElastiCache (Redis)', 'Ускоряет каталог, сессии и корзину'],
+          ['База данных', 'Amazon RDS (PostgreSQL)', 'Хранит заказы и аккаунты (Primary + Replica)'],
+          ['Очередь и Worker', 'Amazon SQS + AWS Lambda', 'Выполняет SMS и чеки в фоновом режиме'],
+          ['Ключи и Мониторинг', 'Secrets Manager, IAM, CloudWatch', 'Безопасность паролей, роли и мониторинг']
+        ],
+        sec4Label: 'Раздел 4',
+        sec4Title: 'Безопасность и Резервирование',
+        sec4Card1Title: 'Сетевая изоляция (VPC)',
+        sec4Card1Desc: 'В <strong>Public Subnet</strong> находится только Load Balancer; бэкенд, Redis и RDS находятся в закрытой <strong>Private Subnet</strong>.',
+        sec4Card2Title: 'Шифрование и Доступ',
+        sec4Card2Desc: 'Весь трафик идет по <strong>HTTPS (SSL/TLS)</strong>; авторизация строится на <strong>JWT / OAuth 2.0</strong> и хэшированных паролях.',
+        sec4Card3Title: 'Подключение без ключей',
+        sec4Card3Desc: 'Пароли не хранятся в коде: серверы используют <strong>IAM Roles</strong> для S3/SQS и <strong>AWS Secrets Manager</strong> для БД.',
+        sec4Card4Title: 'Отказоустойчивость и Backup',
+        sec4Card4Desc: 'RDS работает в режиме <strong>Multi-AZ</strong>, выполняются ежедневные бэкапы, а в S3 включен <strong>Versioning</strong>.',
+        sec5Label: 'Раздел 5',
+        sec5Title: 'Оптимизация затрат',
+        sec5Card1Title: 'Отключение лишнего',sec5Card1Desc: 'После акции лишние EC2 инстансы автоматически отключаются — оплата только за фактическое время.',
+        sec5Card2Title: 'Смешанные тарифы',
+        sec5Card2Desc: 'Базовая нагрузка покрывается <strong>Reserved Instances</strong> со скидкой, а пики — дешевыми <strong>Spot Instances</strong>.',
+        sec5Card3Title: 'Экономия до 70–80%',
+        sec5Card3Desc: 'Сжатие в WebP и кэширование в CloudFront существенно снижают расходы на S3 и исходящий трафик.',
+        sec6Label: 'Раздел 6',
+        sec6Title: 'Планы развития',
+        sec6Card1Title: 'Автоматизация CI/CD',
+        sec6Card1Desc: 'Автоматическое тестирование и выкладка кода через <strong>GitHub Actions</strong> или <strong>AWS CodePipeline</strong>.',
+        sec6Card2Title: 'Infrastructure as Code (IaC)',
+        sec6Card2Desc: 'Описание всей инфраструктуры в <strong>Terraform</strong> или <strong>AWS CloudFormation</strong> для запуска в один клик.',
+        footerText: '© 2026 Cloud-Shops — Облачная архитектура AWS',
+        backToTop: 'Наверх',
+        steps: {
+          '1': {
+            badge: 'Шаг 1: Route 53',
+            title: 'DNS-маршрутизация (Amazon Route 53)',
+            desc: 'Когда пользователь открывает сайт, Route 53 направляет запросы картинок в CloudFront, а запросы сайта и заказов — в Load Balancer.',
+            speech: '"Когда клиент заходит на сайт, Route 53 делит трафик: картинки направляет в CDN, а заказы — на сервер."'
+          },
+          '2': {
+            badge: 'Шаг 2: WAF + CloudFront + S3',
+            title: 'Защита и Скорость (AWS WAF + CloudFront + S3)',
+            desc: 'AWS WAF блокирует SQL-инъекции, ботов и DDoS на границе. Картинки товаров хранятся в Amazon S3 (в сжатом формате WebP) и быстро отдаются через CloudFront (CDN).',
+            speech: '"WAF блокирует атаки. Картинки хранятся в S3 в WebP и быстро отдаются через CloudFront — это разгружает сервер и экономит 70–80% бюджета."'
+          },
+          '3': {
+            badge: 'Шаг 3: ALB',
+            title: 'Балансировка нагрузки (Application Load Balancer)',
+            desc: 'Находясь в Public Subnet, равномерно распределяет API и запросы заказов между здоровыми серверами в Private Subnet.',
+            speech: '"ALB в Public Subnet распределяет нагрузку на EC2 в Private Subnet. В распродажи добавляются Spot-серверы, в обычные дни работают Reserved."'
+          },
+          '4': {
+            badge: 'Шаг 4: Auto Scaling',
+            title: 'Автомасштабирование (EC2 Auto Scaling Group)',
+            desc: 'Во время акций добавляет новые серверы (Scale-out), а ночью или в спокойные дни удаляет лишние (Scale-in) для экономии средств.',
+            speech: '"ALB в Public Subnet распределяет нагрузку на EC2 в Private Subnet. В распродажи добавляются Spot-серверы, в обычные дни работают Reserved."'
+          },
+          '5ab': {
+            badge: '5a–5b: Redis + RDS',
+            title: 'Быстрый кэш и База данных (ElastiCache + RDS)',
+            desc: 'Популярные товары, сессии и корзина хранятся в Redis (RAM). Запись заказов идет в Primary, чтение/поиск — в Read Replica. Multi-AZ обеспечивает непрерывность работы.',
+            speech: '"Частые товары и корзина берутся из Redis, поиск идет в Read Replica, а запись заказов — в Multi-AZ Primary базу."'
+          },
+          '5c': {
+            badge: '5c: SQS + Lambda',
+            title: 'Очередь и Фоновые задачи (Amazon SQS + AWS Lambda)',
+            desc: 'При тысячах одновременных заказов отправка SMS, создание чека и обновление склада ставятся в очередь SQS, а AWS Lambda выполняет их в фоне.',
+            speech: '"Чтобы сайт не тормозил при пике заказов, отправка SMS и формирование чеков идут в очередь SQS, а Lambda обрабатывает их в фоне."'
+          }
+        }
+      },
+      en: {brandSub: 'AWS Architecture',
+        navDesc: 'Overview',
+        navArch: 'Architecture',
+        navFlash: 'Flash Sale & Catalog',
+        navServices: 'Services',
+        navSecurity: 'Security',
+        navCost: 'Cost',
+        navFuture: 'Roadmap',
+        signInBtn: 'Sign In',
+        accountBtnSignedIn: 'Account',
+        modalTitle: 'Account / Sign In',
+        authPassLabel: 'Password',
+        activeAccountBadge: '● Active account',
+        authGuestInfo: 'Sign in with your account or continue in guest/demo mode. Signed-in users can save personal notes.',
+        loginSubmitBtn: 'Sign In',
+        registerBtn: 'Register',
+        guestDemoBtn: 'Continue as Guest / Demo',
+        userNoteLabel: 'Personal Notes',
+        userNotePlaceholder: 'Write a note...',
+        saveNoteBtn: 'Save',
+        signOutBtn: 'Sign Out',
+        authDemoLabel: 'Guest / Demo User',
+        authInvalidInput: 'Enter a valid email and password (min 6 chars).',
+        authWrongCreds: 'Invalid email or password.',
+        authEmailExists: 'This email is already registered.',
+        authLoggedIn: 'Successfully signed in!',
+        authRegistered: 'Registration successful!',
+        authNoteSaved: 'Note saved.',
+        authNoNotes: 'No notes yet.',
+        heroBadge: 'AWS Cloud Project & Presentation',
+        heroSubtitle: 'Resilient, secure, fast, and auto-scaling AWS cloud architecture for an e-commerce web platform.',
+        ctaArch: 'View Architecture',
+        ctaFlash: 'Flash Sale & Catalog Test',
+        ctaServices: 'AWS Services Table',
+        statSaving: 'cost savings',
+        statMultiAz: 'high availability',
+        statScaling: 'auto scaling',
+        statRealtime: 'Real-time',
+        statMonitoring: 'CloudWatch monitoring',
+        sec1Label: 'Section 1',
+        sec1Title: 'Project Overview',
+        sec1Sub: 'Core requirements and goals of the Cloud-Shops platform',
+        card1Title: 'Project Name & Type',
+        card1Name: '<strong>Project Name:</strong> Cloud-Shops',
+        card1Type: '<strong>Project Type:</strong> E-commerce web platform',
+        card2Title: 'Workload Profile',
+        card2Desc: 'Moderate traffic on regular days with sharp visitor spikes during promotions and sales (Dynamic workload).',
+        card3Title: 'Project Goal',
+        card3Desc: 'Build a scalable, secure, fast, and resilient AWS architecture capable of handling heavy traffic spikes.',
+        funcTitle: 'Core Features',
+        func1Title: '1. Catalog & Search',
+        func1Desc: 'Browse, search, and filter the product catalog.',
+        func2Title: '2. Fast Media',
+        func2Desc: 'Fast delivery of product images and media assets.',
+        func3Title: '3. Accounts & Orders',
+        func3Desc: 'User accounts (registration, cart) and order management.',
+        sec2Label: 'Section 2',
+        sec2Title: 'Interactive AWS Architecture Diagram',
+        clickHint: 'Click any block to inspect details',
+        usersNode: 'Users',
+        step1Badge: 'Step 1',
+        node1Sub: 'Route domain & split traffic into two paths',
+        flowMedia: 'Media / Images',
+        flowApi: 'API / Orders',
+        mediaLayerLabel: 'Media & CDN Layer',
+        step2aBadge: 'Step 2a',
+        node2aSub: 'CDN acceleration & edge protection',
+        nodeS3Sub: 'Image storage (WebP format)',
+        step2bBadge: 'Step 2b',
+        nodeWafSub: 'DDoS, bot & SQL-injection protection',
+        vpcLabel: 'Amazon VPC (Network Isolation)',
+        publicSubnetLabel: 'Public Subnet',
+        step3Badge: 'Step 3',
+        nodeAlbSub: 'Distribute traffic evenly across healthy servers',
+        privateSubnetLabel: 'Private Subnet (Isolated from internet)',
+        step4Badge: 'Step 4',
+        nodeEc2Sub: 'Backend: Node.js / Go + Next.js (Reserved + Spot)',nodeRedisSub: 'Redis cache (catalog & cart)',
+        nodeRdsSub: 'Primary + Read Replica (Multi-AZ)',
+        nodeSqsSub: 'SMS / Receipt (asynchronous)',
+        cwSub: 'Real-time monitoring',
+        iamSub: 'Least-privilege roles',
+        smSub: 'Secret & password security',
+        detailMetaLabel: 'Selected component details',
+        detailSpeechPrefix: '🎤 Speaker note:',
+        notesTitle: 'Presentation Speaker Notes',
+        notesSub: 'Concise talking points for presenting the architecture',
+        note1: '<strong class="text-indigo-800">1 (Route 53):</strong> <em>"When a user visits the site, Route 53 splits traffic: images go to CDN, and orders go to the backend servers."</em>',
+        note2: '<strong class="text-sky-800">2 (WAF + CloudFront + S3):</strong> <em>"WAF blocks attacks at the edge. Images are stored as WebP in S3 and served via CloudFront — offloading compute and saving 70–80%."</em>',
+        note34: '<strong class="text-amber-800">3–4 (ALB + Auto Scaling):</strong> <em>"ALB in Public Subnet balances traffic to EC2 in Private Subnet. Spot instances join during sales, while Reserved instances cover baseline load."</em>',
+        note5ab: '<strong class="text-blue-800">5a–5b (Redis + RDS):</strong> <em>"Hot catalog items and carts come from Redis, searches hit Read Replica, and order writes go to Multi-AZ Primary."</em>',
+        note5c: '<strong class="text-purple-800">5c (SQS + Lambda):</strong> <em>"During order spikes, SMS and receipts are queued in SQS and processed asynchronously in the background by Lambda."</em>',
+        flashSecLabel: 'Live Interactive Demo',
+        flashSecTitle: 'Flash-Sale Queue, Receipt Commands & Products',
+        flashSecSub: 'Preventing DB overload during flash sales and emitting ready-receipt commands to customers',
+        promoBadge: '⚡ Flash Sale — Up to 30% Off',
+        promoTitle: 'Database stays responsive even during heavy flash-sale order bursts!',
+        promoDesc: 'Catalog and cart run fast via <strong>ElastiCache Redis</strong> and <strong>RDS Read Replica</strong>, while orders flow through <strong>SQS → Lambda</strong> and emit ready-receipt commands to customers.',
+        burstOrdersBtn: 'Simulate Flash Burst (+5 orders)',
+        resetSimBtn: 'Reset',
+        commandTag: 'Customer Command (Lambda → SMS / Receipt)',
+        commandIdleText: 'Dear customer, the system is ready for flash-sale orders! Pick a product to place an order.',
+        commandQueuedText: (orderId, item) => Dear customer, order #${orderId} ("${item}") entered the SQS queue and is being processed smoothly without overloading the DB...,
+        commandReadyText: (orderId, item) => Dear customer, your receipt for order #${orderId} ("${item}") is ready! SMS and e-receipt dispatched.,
+        commandMetaBadge: 'SQS + Lambda active',
+        telemetryTitle: 'Database Load & Queue Status',
+        sqsCountLabel: 'SQS Queue',
+        receiptsCountLabel: 'Ready Receipts',
+        dbLoadLabel: 'RDS Primary',
+        dbLoadSteady: (pct) => Steady (${pct}%),
+        flowExplain1: '<strong>1. Redis + Read Replica:</strong> Catalog & search read from cache/replica without straining writes.',
+        flowExplain2: '<strong>2. SQS Queue:</strong> Orders queue cleanly, protecting RDS Primary from sudden spikes.',
+        flowExplain3: '<strong>3. Lambda Receipt Command:</strong> Generates the receipt and notifies the customer.',
+        feedTitle: 'SQS → Lambda Execution Log',
+        feedBadge: 'Real-time log',
+        feedEmpty: 'No flash-sale orders yet. Order a product below or trigger a flash burst.',
+        logQueued: (orderId, item) => [SQS] Order #${orderId} "${item}" queued (RDS Primary protected).,
+        logReady: (orderId, item) => [Lambda] Receipt #${orderId} ready — Command: "Dear customer, your receipt is ready!" (${item}),catalogTitle: 'Flash-Sale Product Catalog',
+        catalogSub: 'Images served via S3 (WebP) + CloudFront; clicking Order enqueues into SQS',
+        redisHitBadge: 'Redis Cache HIT: 96%',
+        buyBtn: 'Order Now',
+        products: [
+          { id: 'p1', name: 'Cloud Pro Wireless Headphones', tag: '-30% SALE', oldPrice: '$85', price: '$59', desc: 'Fast pairing, long battery life, S3 WebP media.' },
+          { id: 'p2', name: 'Smart Watch Series X', tag: '-25% SALE', oldPrice: '$140', price: '$105', desc: 'Notifications & fitness tracking, Redis cached catalog.' },
+          { id: 'p3', name: 'Mechanical Keyboard RGB', tag: '-20% SALE', oldPrice: '$68', price: '$54', desc: 'Built for work & coding, fast fulfillment.' },
+          { id: 'p4', name: 'USB-C Fast Charger 100W', tag: '-35% SALE', oldPrice: '$42', price: '$27', desc: 'Safe multi-device charging during peak hours.' }
+        ],
+        sec3Label: 'Section 3',
+        sec3Title: 'AWS Services Used',
+        searchPlaceholder: 'Search service or responsibility...',
+        thPart: 'Component',
+        thService: 'AWS Service / Technology',
+        thRole: 'Responsibility',
+        noResults: 'No matching AWS services found.',
+        services: [
+          ['DNS', 'Amazon Route 53', 'Routes domain and traffic to target endpoints'],
+          ['Edge Security', 'AWS WAF', 'Blocks DDoS, bots, and malicious requests'],
+          ['CDN & Media', 'Amazon CloudFront + S3', 'Stores images cost-effectively and delivers fast'],
+          ['Load Balancing', 'Application Load Balancer (ALB)', 'Distributes traffic across healthy targets'],
+          ['Compute', 'EC2 Auto Scaling (Next.js + Node.js/Go)', 'Scales compute instances with workload'],
+          ['In-Memory Cache', 'Amazon ElastiCache (Redis)', 'Accelerates catalog, sessions, and shopping cart'],
+          ['Database', 'Amazon RDS (PostgreSQL)', 'Stores orders and accounts (Primary + Replica)'],
+          ['Queue & Worker', 'Amazon SQS + AWS Lambda', 'Processes SMS and receipts asynchronously'],
+          ['Secrets & Monitoring', 'Secrets Manager, IAM, CloudWatch', 'Manages secrets, IAM roles, and live telemetry']
+        ],
+        sec4Label: 'Section 4',
+        sec4Title: 'Security & High Availability',
+        sec4Card1Title: 'Network Isolation (VPC)',
+        sec4Card1Desc: 'Only the Load Balancer sits in the <strong>Public Subnet</strong>; backend servers, Redis, and RDS stay isolated in the <strong>Private Subnet</strong>.',
+        sec4Card2Title: 'Encryption & Access',
+        sec4Card2Desc: 'All traffic uses <strong>HTTPS (SSL/TLS)</strong>; authentication uses <strong>JWT / OAuth 2.0</strong> and hashed passwords.',
+        sec4Card3Title: 'Keyless Connections',
+        sec4Card3Desc: 'No hardcoded passwords in code — services use <strong>IAM Roles</strong> for S3/SQS and <strong>AWS Secrets Manager</strong> for DB credentials.',
+        sec4Card4Title: 'High Availability & Backups',
+        sec4Card4Desc: 'RDS runs in <strong>Multi-AZ</strong> mode with daily automated backups, and S3 has <strong>Versioning</strong> enabled.',
+        sec5Label: 'Section 5',
+        sec5Title: 'Cost Optimization',
+        sec5Card1Title: 'Scale-In Cleanup',
+        sec5Card1Desc: 'Extra EC2 instances scale back in after promotions end — paying only for active compute time.',
+        sec5Card2Title: 'Blended Pricing',
+        sec5Card2Desc: 'Baseline servers use discounted <strong>Reserved Instances</strong>, while promotion spikes use low-cost <strong>Spot Instances</strong>.',
+        sec5Card3Title: 'Save 70–80%',
+        sec5Card3Desc: 'WebP compression and CloudFront caching significantly cut S3 storage and outbound bandwidth costs.',
+        sec6Label: 'Section 6',
+        sec6Title: 'Future Improvements',
+        sec6Card1Title: 'CI/CD Automation',sec6Card1Desc: 'Automated testing and deployment pipelines using <strong>GitHub Actions</strong> or <strong>AWS CodePipeline</strong>.',
+        sec6Card2Title: 'Infrastructure as Code (IaC)',
+        sec6Card2Desc: 'Define the entire architecture in <strong>Terraform</strong> or <strong>AWS CloudFormation</strong> for one-click provisioning.',
+        footerText: '© 2026 Cloud-Shops — AWS Cloud Architecture Project',
+        backToTop: 'Back to top',
+        steps: {
+          '1': {
+            badge: 'Step 1: Route 53',
+            title: 'DNS Routing (Amazon Route 53)',
+            desc: 'When a user opens the site, Route 53 directs media/image traffic to CloudFront and site/order traffic to the Load Balancer.',
+            speech: '"When a user visits the site, Route 53 splits traffic: images go to CDN, and orders go to the backend servers."'
+          },
+          '2': {
+            badge: 'Step 2: WAF + CloudFront + S3',
+            title: 'Protection & Speed (AWS WAF + CloudFront + S3)',
+            desc: 'AWS WAF blocks SQL injection, bots, and DDoS at the edge. Product images are stored in Amazon S3 (compressed WebP) and served quickly via CloudFront (CDN).',
+            speech: '"WAF blocks attacks at the edge. Images are stored as WebP in S3 and served via CloudFront — offloading compute and saving 70–80%."'
+          },
+          '3': {
+            badge: 'Step 3: ALB',
+            title: 'Load Balancing (Application Load Balancer)',
+            desc: 'Placed in the Public Subnet, distributing incoming API and order requests evenly across healthy backend servers in the Private Subnet.',
+            speech: '"ALB in Public Subnet balances traffic to EC2 in Private Subnet. Spot instances join during sales, while Reserved instances cover baseline load."'
+          },
+          '4': {
+            badge: 'Step 4: Auto Scaling',
+            title: 'Auto Scaling (EC2 Auto Scaling Group)',
+            desc: 'Adds EC2 instances automatically during campaign traffic spikes (Scale-out) and removes excess instances during quieter periods (Scale-in).',
+            speech: '"ALB in Public Subnet balances traffic to EC2 in Private Subnet. Spot instances join during sales, while Reserved instances cover baseline load."'
+          },
+          '5ab': {
+            badge: '5a–5b: Redis + RDS',
+            title: 'Fast Cache & Database (ElastiCache + RDS)',
+            desc: 'Popular items, sessions, and carts stay in Redis RAM. Order writes go to Primary, catalog reads/search go to Read Replica, and Multi-AZ ensures high availability.',
+            speech: '"Hot catalog items and carts come from Redis, searches hit Read Replica, and order writes go to Multi-AZ Primary."'
+          },
+          '5c': {
+            badge: '5c: SQS + Lambda',
+            title: 'Queue & Async Workers (Amazon SQS + AWS Lambda)',
+            desc: 'During heavy order bursts, sending SMS, generating receipts, and updating inventory are pushed to SQS and processed asynchronously by AWS Lambda.',
+            speech: '"During order spikes, SMS and receipts are queued in SQS and processed asynchronously in the background by Lambda."'
+          }
+        }
+      }
+    };
+
+    let currentLang = 'uz';
+    let currentStep = '1';
+    let orderCounter = 1042;
+    let sqsQueuedCount = 0;
+    let readyReceiptsCount = 0;
+    let latestCommandState = { type: 'idle', orderId: null, item: null };
+    const logEntries = [];
+
+    const serviceSearchInput = document.getElementById('serviceSearch');
+    const servicesTableBody = document.getElementById('servicesTableBody');
+    const noResultsMsg = document.getElementById('noResultsMsg');
+
+    function renderServicesTable() {
+      const dict = i18n[currentLang];
+      const query = (serviceSearchInput?.value || '').toLowerCase().trim();
+      servicesTableBody.innerHTML = '';
+      let visibleCount = 0;dict.services.forEach(([part, service, role]) => {
+        const matches = !query || ${part} ${service} ${role}.toLowerCase().includes(query);
+        if (!matches) return;
+        visibleCount++;
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50 transition';
+        tr.innerHTML = 
+          <td class="py-3.5 px-5 font-semibold text-aws-navy whitespace-nowrap">${part}</td>
+          <td class="py-3.5 px-5"><span class="px-2.5 py-1 rounded-lg bg-slate-100 text-aws-navy font-semibold text-xs sm:text-sm">${service}</span></td>
+          <td class="py-3.5 px-5 text-slate-600">${role}</td>
+        ;
+        servicesTableBody.appendChild(tr);
+      });
+
+      noResultsMsg.classList.toggle('hidden', visibleCount > 0);
+    }
+
+    function updateStepDetailCard() {
+      const stepInfo = i18n[currentLang].steps[currentStep] || i18n[currentLang].steps['1'];
+      document.getElementById('detailBadge').textContent = stepInfo.badge;
+      document.getElementById('detailTitle').textContent = stepInfo.title;
+      document.getElementById('detailDesc').textContent = stepInfo.desc;
+      document.getElementById('detailSpeech').textContent = stepInfo.speech;
+    }
+
+    function renderCommandBanner() {
+      const dict = i18n[currentLang];
+      const cmdEl = document.getElementById('customerCommandText');
+      if (latestCommandState.type === 'queued') {
+        cmdEl.textContent = dict.commandQueuedText(latestCommandState.orderId, latestCommandState.item);
+      } else if (latestCommandState.type === 'ready') {
+        cmdEl.textContent = dict.commandReadyText(latestCommandState.orderId, latestCommandState.item);
+      } else {
+        cmdEl.textContent = dict.commandIdleText;
+      }
+    }
+
+    function renderSimulationUI() {
+      const dict = i18n[currentLang];
+      document.getElementById('sqsQueueCount').textContent = String(sqsQueuedCount);
+      document.getElementById('readyReceiptsCount').textContent = String(readyReceiptsCount);
+      const steadyPct = Math.min(34, 18 + sqsQueuedCount * 2);
+      document.getElementById('dbLoadStatus').textContent = dict.dbLoadSteady(steadyPct);
+      renderCommandBanner();
+
+      const logList = document.getElementById('queueEventLog');
+      logList.innerHTML = '';
+      if (logEntries.length === 0) {
+        const emptyLi = document.createElement('li');
+        emptyLi.className = 'p-3 rounded-xl bg-slate-50 border border-slate-100 text-slate-500';
+        emptyLi.textContent = dict.feedEmpty;
+        logList.appendChild(emptyLi);
+        return;
+      }
+
+      logEntries.slice(0, 8).forEach((entry) => {
+        const li = document.createElement('li');
+        const isReady = entry.kind === 'ready';
+        li.className = isReady
+          ? 'p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 font-medium'
+          : 'p-3 rounded-xl bg-purple-50 border border-purple-200 text-purple-950';
+        li.textContent = isReady
+          ? dict.logReady(entry.orderId, entry.item)
+          : dict.logQueued(entry.orderId, entry.item);
+        logList.appendChild(li);
+      });
+    }
+
+    function renderProductCatalog() {
+      const dict = i18n[currentLang];
+      const grid = document.getElementById('productCatalogGrid');
+      grid.innerHTML = '';
+
+      dict.products.forEach((prod) => {
+        const card = document.createElement('div');
+        card.className = 'rounded-2xl border border-slate-200 bg-slate-50/70 p-4 flex flex-col justify-between hover:border-aws-orange/60 hover:bg-white transition';
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">${prod.tag}</span><span class="text-[11px] font-medium text-slate-400">S3 · WebP</span>
+            </div>
+            <h4 class="font-bold text-sm sm:text-base text-aws-navy mb-1">${prod.name}</h4>
+            <p class="text-xs text-slate-600 leading-relaxed mb-3">${prod.desc}</p>
+          </div>
+          <div class="pt-3 border-t border-slate-200/80 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[11px] text-slate-400 line-through">${prod.oldPrice}</div>
+              <div class="text-sm font-extrabold text-aws-navy">${prod.price}</div>
+            </div>
+            <button type="button" data-prod-name="${prod.name}" class="order-prod-btn px-3.5 py-2 rounded-xl bg-aws-orange hover:bg-amber-500 text-aws-navy font-bold text-xs transition shrink-0">
+              ${dict.buyBtn}
+            </button>
+          </div>
+        ;
+        grid.appendChild(card);
+      });
+
+      grid.querySelectorAll('.order-prod-btn').forEach((btn) => {
+        btn.addEventListener('click', () => enqueueFlashOrder(btn.dataset.prodName));
+      });
+    }
+
+    function enqueueFlashOrder(productName) {
+      orderCounter += 1;
+      const orderId = ORD-${orderCounter}`;
+      sqsQueuedCount += 1;
+      latestCommandState = { type: 'queued', orderId, item: productName };
+      logEntries.unshift({ kind: 'queued', orderId, item: productName });
+      renderSimulationUI();
+
+      setTimeout(() => {
+        sqsQueuedCount = Math.max(0, sqsQueuedCount - 1);
+        readyReceiptsCount += 1;
+        latestCommandState = { type: 'ready', orderId, item: productName };
+        logEntries.unshift({ kind: 'ready', orderId, item: productName });
+        renderSimulationUI();
+      }, 950);
+    }
+
+    document.getElementById('burstOrdersBtn').addEventListener('click', () => {
+      const items = i18n[currentLang].products;
+      for (let i = 0; i < 5; i++) {
+        const prod = items[i % items.length];
+        setTimeout(() => enqueueFlashOrder(prod.name), i * 240);
+      }
+    });
+
+    document.getElementById('resetSimBtn').addEventListener('click', () => {
+      sqsQueuedCount = 0;
+      readyReceiptsCount = 0;
+      latestCommandState = { type: 'idle', orderId: null, item: null };
+      logEntries.length = 0;
+      renderSimulationUI();
+    });
+
+    // --- Auth & Notes Manager (Firebase if configured, otherwise LocalStorage so GitHub Pages works 100%) ---
+    const appId = typeof app_id !== 'undefined' ? app_id : 'cloud-shops-aws';
+    let auth = null;
+    let db = null;
+    let activeUser = null;
+    let unsubscribeNotes = null;
+    const usingFirebase = typeof __firebase_config !== 'undefined';
+
+    const accountModal = document.getElementById('accountModal');
+    const accountBtn = document.getElementById('accountBtn');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const authSignedOutView = document.getElementById('authSignedOutView');
+    const authSignedInView = document.getElementById('authSignedInView');
+    const authFeedbackMsg = document.getElementById('authFeedbackMsg');
+    const accountStatusDot = document.getElementById('accountStatusDot');
+    const accountBtnLabel = document.getElementById('accountBtnLabel');
+
+    function safeStorageGet(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function safeStorageSet(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch {
+        // Ignore storage errors in restricted modes
+      }
+    }
+
+    function renderNotesList(notes) {
+      const listEl = document.getElementById('userNotesList');
+      listEl.innerHTML = '';
+      if (!notes || notes.length === 0) {
+        const empty = document.createElement('li');
+        empty.className = 'px-3 py-2 rounded-lg bg-slate-50 text-slate-400 text-xs';
+        empty.textContent = i18n[currentLang].authNoNotes;
+        listEl.appendChild(empty);
+        return;
+      }notes.forEach((note) => {
+        const li = document.createElement('li');
+        li.className = 'px-3 py-2 rounded-lg bg-slate-100 text-slate-700 text-xs flex items-center justify-between gap-2';
+        const span = document.createElement('span');
+        span.className = 'break-words';
+        span.textContent = note.text || '';
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'text-slate-400 hover:text-rose-600 font-bold px-1 shrink-0';
+        delBtn.textContent = '×';
+        delBtn.addEventListener('click', () => removeNote(note.id));
+        li.appendChild(span);
+        li.appendChild(delBtn);
+        listEl.appendChild(li);
+      });
+    }
+
+    function loadLocalNotes(uid) {
+      const notes = safeStorageGet(cloud_shops_notes_${uid}, []);
+      renderNotesList(notes);
+    }
+
+    async function removeNote(noteId) {
+      if (!activeUser) return;
+      if (usingFirebase && db) {
+        try {
+          await deleteDoc(doc(db, 'artifacts', appId, 'users', activeUser.uid, 'notes', noteId));
+        } catch (err) {
+          authFeedbackMsg.textContent = err.message;
+        }
+      } else {
+        const key = cloud_shops_notes_${activeUser.uid};
+        const notes = safeStorageGet(key, []).filter((n) => n.id !== noteId);
+        safeStorageSet(key, notes);
+        renderNotesList(notes);
+      }
+    }
+
+    function updateAuthUI(user) {
+      activeUser = user;
+      const dict = i18n[currentLang];
+      if (user) {
+        accountStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        accountBtnLabel.textContent = user.email ? user.email.split('@')[0] : dict.accountBtnSignedIn;
+        authSignedOutView.classList.add('hidden');
+        authSignedInView.classList.remove('hidden');
+        document.getElementById('signedInUserEmail').textContent = user.email || (user.isAnonymous ? dict.authDemoLabel : dict.accountBtnSignedIn);
+        document.getElementById('signedInUserUid').textContent = ID: ${user.uid};
+        if (usingFirebase && db) {
+          subscribeFirebaseNotes(user.uid);
+        } else {
+          loadLocalNotes(user.uid);
+        }
+      } else {
+        if (unsubscribeNotes) {
+          unsubscribeNotes();
+          unsubscribeNotes = null;
+        }
+        accountStatusDot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        accountBtnLabel.textContent = dict.signInBtn;
+        authSignedOutView.classList.remove('hidden');
+        authSignedInView.classList.add('hidden');
+      }
+    }
+
+    function subscribeFirebaseNotes(uid) {
+      if (unsubscribeNotes) {
+        unsubscribeNotes();
+        unsubscribeNotes = null;
+      }
+      if (!db || !uid) return;
+      const notesCol = collection(db, 'artifacts', appId, 'users', uid, 'notes');
+      unsubscribeNotes = onSnapshot(
+        notesCol,
+        (snapshot) => {
+          const notes = [];
+          snapshot.forEach((docSnap) => {
+            notes.push({ id: docSnap.id, text: docSnap.data().text || '' });
+          });
+          renderNotesList(notes);
+        },
+        (err) => {
+          authFeedbackMsg.textContent = err.message || 'Notes sync error';
+        }
+      );
+    }
+
+    if (usingFirebase) {
+      try {
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        (async () => {
+          if (typeof initial_auth_token !== 'undefined' && initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          }
+        })();
+
+        onAuthStateChanged(auth, (user) => updateAuthUI(user));
+      } catch {
+        authFeedbackMsg.textContent = 'Firebase init error';
+      }
+    } else {
+      const savedSession = safeStorageGet('cloud_shops_session', null);
+      updateAuthUI(savedSession);
+    }accountBtn.addEventListener('click', () => {
+      authFeedbackMsg.textContent = '';
+      accountModal.classList.remove('hidden');
+    });
+    closeModalBtn.addEventListener('click', () => accountModal.classList.add('hidden'));
+    accountModal.addEventListener('click', (e) => {
+      if (e.target === accountModal) accountModal.classList.add('hidden');
+    });
+
+    document.getElementById('emailAuthForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const dict = i18n[currentLang];
+      const email = document.getElementById('authEmail').value.trim().toLowerCase();
+      const password = document.getElementById('authPassword').value;
+
+      if (usingFirebase && auth) {
+        try {
+          await signInWithEmailAndPassword(auth, email, password);
+          authFeedbackMsg.textContent = dict.authLoggedIn;
+        } catch (err) {
+          authFeedbackMsg.textContent = err.message;
+        }
+        return;
+      }
+
+      const users = safeStorageGet('cloud_shops_users', {});
+      if (!users[email] || users[email] !== password) {
+        authFeedbackMsg.textContent = dict.authWrongCreds;
+        return;
+      }
+      const localUser = { uid: 'local-' + btoa(email).replace(/[^a-zA-Z0-9]/g, '').slice(0, 12), email, isAnonymous: false };
+      safeStorageSet('cloud_shops_session', localUser);
+      updateAuthUI(localUser);
+      authFeedbackMsg.textContent = dict.authLoggedIn;
+    });
+
+    document.getElementById('registerBtn').addEventListener('click', async () => {
+      const dict = i18n[currentLang];
+      const email = document.getElementById('authEmail').value.trim().toLowerCase();
+      const password = document.getElementById('authPassword').value;
+
+      if (!email  !email.includes('@')  password.length < 6) {
+        authFeedbackMsg.textContent = dict.authInvalidInput;
+        return;
+      }
+
+      if (usingFirebase && auth) {
+        try {
+          await createUserWithEmailAndPassword(auth, email, password);
+          authFeedbackMsg.textContent = dict.authRegistered;
+        } catch (err) {
+          authFeedbackMsg.textContent = err.message;
+        }
+        return;
+      }
+
+      const users = safeStorageGet('cloud_shops_users', {});
+      if (users[email]) {
+        authFeedbackMsg.textContent = dict.authEmailExists;
+        return;
+      }
+      users[email] = password;
+      safeStorageSet('cloud_shops_users', users);
+      const localUser = { uid: 'local-' + btoa(email).replace(/[^a-zA-Z0-9]/g, '').slice(0, 12), email, isAnonymous: false };
+      safeStorageSet('cloud_shops_session', localUser);
+      updateAuthUI(localUser);
+      authFeedbackMsg.textContent = dict.authRegistered;
+    });
+
+    document.getElementById('guestDemoBtn').addEventListener('click', async () => {
+      const dict = i18n[currentLang];
+      if (usingFirebase && auth) {
+        try {
+          await signInAnonymously(auth);
+          authFeedbackMsg.textContent = dict.authLoggedIn;
+        } catch (err) {
+          authFeedbackMsg.textContent = err.message;
+        }
+        return;
+      }
+
+      const demoUser = { uid: 'demo-guest', email: null, isAnonymous: true };
+      safeStorageSet('cloud_shops_session', demoUser);
+      updateAuthUI(demoUser);
+      authFeedbackMsg.textContent = dict.authLoggedIn;
+    });
+
+    document.getElementById('signOutBtn').addEventListener('click', async () => {
+      if (usingFirebase && auth) {
+        await signOut(auth);
+      } else {
+        try { localStorage.removeItem('cloud_shops_session'); } catch {}
+        updateAuthUI(null);
+      }
+      authFeedbackMsg.textContent = '';
+    });
+
+    document.getElementById('saveNoteBtn').addEventListener('click', async () => {
+      const dict = i18n[currentLang];
+      if (!activeUser) return;
+      const input = document.getElementById('userNoteInput');
+      const text = input.value.trim();
+      if (!text) return;if (usingFirebase && db) {
+        try {
+          await addDoc(collection(db, 'artifacts', appId, 'users', activeUser.uid, 'notes'), {
+            text,
+            createdAt: Date.now()
+          });
+          input.value = '';
+          authFeedbackMsg.textContent = dict.authNoteSaved;
+        } catch (err) {
+          authFeedbackMsg.textContent = err.message;
+        }
+      } else {
+        const key = cloud_shops_notes_${activeUser.uid};
+        const notes = safeStorageGet(key, []);
+        notes.unshift({ id: String(Date.now()), text, createdAt: Date.now() });
+        safeStorageSet(key, notes);
+        renderNotesList(notes);
+        input.value = '';
+        authFeedbackMsg.textContent = dict.authNoteSaved;
+      }
+    });
+
+    function applyLanguage(lang) {
+      currentLang = i18n[lang] ? lang : 'uz';
+      document.documentElement.lang = currentLang;
+      const dict = i18n[currentLang];
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key] !== undefined) {
+          el.innerHTML = dict[key];
+        }
+      });
+
+      document.getElementById('headerBrandSub').textContent = dict.brandSub;
+      document.getElementById('modalTitle').textContent = dict.modalTitle;
+      document.getElementById('authPassLabel').textContent = dict.authPassLabel;
+      document.getElementById('activeAccountBadge').textContent = dict.activeAccountBadge;
+      document.getElementById('authGuestInfo').textContent = dict.authGuestInfo;
+      document.getElementById('loginSubmitBtn').textContent = dict.loginSubmitBtn;
+      document.getElementById('registerBtn').textContent = dict.registerBtn;
+      document.getElementById('guestDemoBtn').textContent = dict.guestDemoBtn;
+      document.getElementById('userNoteLabel').textContent = dict.userNoteLabel;
+      document.getElementById('userNoteInput').placeholder = dict.userNotePlaceholder;
+      document.getElementById('saveNoteBtn').textContent = dict.saveNoteBtn;
+      document.getElementById('signOutBtn').textContent = dict.signOutBtn;
+      serviceSearchInput.placeholder = dict.searchPlaceholder;
+      document.getElementById('detailMetaLabel').textContent = dict.detailMetaLabel;
+      document.getElementById('detailSpeechPrefix').textContent = dict.detailSpeechPrefix;
+
+      document.getElementById('promoBadge').textContent = dict.promoBadge;
+      document.getElementById('promoTitle').textContent = dict.promoTitle;
+      document.getElementById('promoDesc').innerHTML = dict.promoDesc;
+      document.getElementById('burstOrdersBtn').textContent = dict.burstOrdersBtn;
+      document.getElementById('resetSimBtn').textContent = dict.resetSimBtn;
+      document.getElementById('commandTag').textContent = dict.commandTag;
+      document.getElementById('commandMetaBadge').textContent = dict.commandMetaBadge;
+      document.getElementById('telemetryTitle').textContent = dict.telemetryTitle;
+      document.getElementById('sqsCountLabel').textContent = dict.sqsCountLabel;
+      document.getElementById('receiptsCountLabel').textContent = dict.receiptsCountLabel;
+      document.getElementById('dbLoadLabel').textContent = dict.dbLoadLabel;
+      document.getElementById('flowExplain1').innerHTML = dict.flowExplain1;
+      document.getElementById('flowExplain2').innerHTML = dict.flowExplain2;
+      document.getElementById('flowExplain3').innerHTML = dict.flowExplain3;
+      document.getElementById('feedTitle').textContent = dict.feedTitle;
+      document.getElementById('feedBadge').textContent = dict.feedBadge;
+      document.getElementById('catalogTitle').textContent = dict.catalogTitle;
+      document.getElementById('catalogSub').textContent = dict.catalogSub;
+      document.getElementById('redisHitBadge').textContent = dict.redisHitBadge;
